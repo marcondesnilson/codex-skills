@@ -28,6 +28,17 @@ fluxo determinístico, solicite a skill explicitamente na tarefa.
 
 Fonte sobre os caminhos: [instalação manual de skills do Codex](https://developers.openai.com/api/reference/cli).
 
+### Corrigir uma instalação duplicada
+
+Se o catálogo listar `commit-projects` em `~/.agents/skills/` e em
+`~/.codex/skills/`, compare as duas pastas completas com
+`skills/commit-projects/` neste repositório. Quando forem idênticas e o
+catálogo reconhecer as duas, mantenha a instalação em `~/.agents/skills/`
+e mova a cópia legada para um backup fora das raízes de descoberta. Se houver
+divergências, revise e preserve as customizações antes de consolidar as cópias.
+Use um único destino nas próximas sincronizações e confira a entrada em uma
+nova sessão do Codex.
+
 ## Aplicar a partir de um checkout
 
 Execute no checkout que contém a versão desejada. Sempre informe o destino.
