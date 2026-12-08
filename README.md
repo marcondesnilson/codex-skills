@@ -1,6 +1,6 @@
-# Codex Skills
+# Skills
 
-Repositório público de skills reutilizáveis para projetos com Codex.
+Repositório público de skills reutilizáveis para projetos com Codex e Claude Code.
 
 ## Skills disponíveis
 
@@ -11,11 +11,30 @@ Repositório público de skills reutilizáveis para projetos com Codex.
 - qa-projects (QA funcional, visual, UX e regressão com current/isolated)
 - commit-projects
 
+## Compatibilidade: Codex e Claude Code
+
+As skills seguem o formato aberto de Agent Skills (pasta com `SKILL.md` com frontmatter `name`/`description` e
+recursos opcionais), lido tanto pelo Codex quanto pelo Claude Code. O mesmo conteúdo é distribuído para os dois agentes;
+somente o local de instalação, o arquivo de instruções do projeto e a forma de invocação explícita mudam.
+
+| | Codex | Claude Code |
+| --- | --- | --- |
+| Skills do projeto | `.agents/skills/<nome>/` | `.claude/skills/<nome>/` |
+| Skills do usuário | `~/.agents/skills/<nome>/` | `~/.claude/skills/<nome>/` |
+| Instruções do projeto | `AGENTS.md` | `CLAUDE.md` (pode importar o `AGENTS.md` com `@AGENTS.md`) |
+| Invocação explícita | `$qa-projects --env=current` | `/qa-projects --env=current` |
+| Metadados extras | `agents/openai.yaml` (exibição na interface) | ignorado; não interfere |
+
+As instruções das skills se referem ao "agente" e leem `AGENTS.md` e `CLAUDE.md` aplicáveis. Os helpers Python de
+`frontend-visual-quality` usam caminhos relativos à pasta da skill e funcionam igualmente nos dois agentes. O valor
+`review_received_for_codex_evaluation` retornado pelo helper é um identificador de contrato preservado por
+compatibilidade; ele vale para qualquer agente.
+
 ## Uso obrigatório no projeto
 
-Instalar/copiar uma skill não garante que ela será selecionada ou aplicada. O `AGENTS.md` pode instruir o Codex a usar
-uma skill disponível; ele não instala nem registra skills. Para tornar seu uso uma instrução do projeto, cite-a no
-`AGENTS.md` que governa os arquivos envolvidos. Use um bootstrap explícito:
+Instalar/copiar uma skill não garante que ela será selecionada ou aplicada. O `AGENTS.md` (Codex) ou o `CLAUDE.md`
+(Claude Code) pode instruir o agente a usar uma skill disponível; nenhum deles instala nem registra skills. Para tornar
+seu uso uma instrução do projeto, cite-a no arquivo que governa os arquivos envolvidos. Use um bootstrap explícito:
 
 ```md
 # Skills obrigatórias
@@ -31,6 +50,15 @@ uma skill disponível; ele não instala nem registra skills. Para tornar seu uso
 ```
 
 Mantenha esse arquivo no repositório e ajuste o escopo com arquivos `AGENTS.md` mais específicos quando necessário.
+Para que o Claude Code siga o mesmo bootstrap sem duplicá-lo, crie um `CLAUDE.md` ao lado de cada `AGENTS.md`:
+
+```md
+@AGENTS.md
+```
+
+O Claude Code lê `CLAUDE.md` (não `AGENTS.md`) e expande a importação `@AGENTS.md`. Instruções exclusivas do Claude Code
+podem ser adicionadas abaixo da importação.
+
 Na prática:
 
 - sempre aplicar `global-doc-agent`
@@ -65,7 +93,7 @@ Para SSE, centraliza rotas explícitas sob `/streams`, usa Observer após commit
 replay e reconexão sem polling no banco. O contrato completo fica na
 [referência SSE da skill Laravel](skills/laravel-doc-agent/references/sse.md).
 
-O `commit-projects` é uma skill operacional de invocação explícita. Use `$commit-projects` quando quiser revisar o
+O `commit-projects` é uma skill operacional de invocação explícita. Use `$commit-projects` (Codex) ou `/commit-projects` (Claude Code) quando quiser revisar o
 diff completo, revisar a qualidade do New Code e dos contratos diretamente afetados, reconciliar a documentação, aplicar
 SemVer e criar um commit local. Essa revisão procura problemas evidentes de confiabilidade, segurança, manutenção,
 complexidade, duplicação, tratamento de erros e testes somente no escopo tocado; não é uma auditoria geral do repositório.
@@ -137,20 +165,21 @@ seu padrão local, incluindo MOCs, frontmatter e backlinks quando adotados.
 Para preparar um pacote a partir deste checkout, sem instalar ou sobrescrever configurações:
 
 ```sh
-tar -czf /tmp/codex-skills-2.1.0.tar.gz skills
+tar -czf /tmp/skills-2.1.0.tar.gz skills
 ```
 
 Esse comando empacota o checkout presente, inclusive alterações ainda não publicadas; o nome não comprova release.
 Os caminhos documentados atualmente para Codex são `.agents/skills/` no projeto e `~/.agents/skills/` no escopo
-do usuário; instalações existentes também podem usar um `CODEX_HOME` ou catálogo legado/customizado. Confirme o caminho
+do usuário; instalações existentes também podem usar um `CODEX_HOME` ou catálogo legado/customizado. Para Claude Code,
+os caminhos são `.claude/skills/` no projeto e `~/.claude/skills/` no escopo do usuário. Confirme o caminho
 reconhecido pelo runtime que executará a skill. Mantenha `--destination` explícito, compare o destino existente e
 preserve customizações locais. Depois de copiar a pasta completa, confirme que a sessão/catálogo reconheceu a skill;
-abra uma sessão nova se necessário. Nem a cópia garante seleção automática, nem citar o nome no `AGENTS.md` a instala.
+abra uma sessão nova se necessário. Nem a cópia garante seleção automática, nem citar o nome no `AGENTS.md`/`CLAUDE.md` a instala.
 
 Para sincronizar apenas em um diretório temporário durante o desenvolvimento desta branch:
 
 ```sh
-python3 scripts/sync-skills.py --source "$PWD" --destination /tmp/codex-skills-check --apply
+python3 scripts/sync-skills.py --source "$PWD" --destination /tmp/skills-check --apply
 ```
 
 Use o checkout local em `--source` para testar mudanças ainda não publicadas. Não clone `main` para validar alterações
@@ -187,9 +216,18 @@ um gate de aceite visual e operações opcionais para direção, conteúdo e ima
 `store=false`; chamadas às Images API enviam os campos suportados pelo endpoint. A distribuição também passa a excluir
 caches Python do sincronizador. Esta classificação descreve o diff local sobre `2.0.0`; não declara publicação ou release.
 
+## Incremento local 2.2.0
+
+Este incremento MINOR torna as skills compatíveis com Claude Code além do Codex. As instruções passam a se referir ao
+agente de forma neutra, leem `AGENTS.md` e `CLAUDE.md` aplicáveis e documentam a invocação explícita nos dois formatos
+(`$qa-projects`/`/qa-projects`). O `scripts/sync-skills.py`, retirado no commit `109ad99` e ainda referenciado pela
+documentação e pelo teste de distribuição, volta ao repositório e aceita destinos do Claude Code. O repositório passa a
+se chamar `skills`; o manifesto `.codex-skills-sync.json` mantém o nome por compatibilidade com instalações existentes.
+Esta classificação descreve o diff local sobre `2.1.2`; não declara publicação ou release.
+
 ## Qualidade visual de frontend
 
-A skill [`frontend-visual-quality`](skills/frontend-visual-quality/SKILL.md) complementa `frontend-doc-agent` quando houver impacto na apresentação ou interação. Correções somente funcionais e tarefas sem mudança de interface não exigem auditoria visual completa. A pasta distribuível contém instruções, referências, schemas e um CLI opcional para revisão pela Responses API; chamadas reais exigem autorização por tarefa e permissão separada de execução. O navegador/MCP captura e inspeciona a aplicação real; a skill orienta o Codex, que avalia achados e implementa correções confirmadas.
+A skill [`frontend-visual-quality`](skills/frontend-visual-quality/SKILL.md) complementa `frontend-doc-agent` quando houver impacto na apresentação ou interação. Correções somente funcionais e tarefas sem mudança de interface não exigem auditoria visual completa. A pasta distribuível contém instruções, referências, schemas e um CLI opcional para revisão pela Responses API; chamadas reais exigem autorização por tarefa e permissão separada de execução. O navegador/MCP captura e inspeciona a aplicação real; a skill orienta o agente (Codex ou Claude Code), que avalia achados e implementa correções confirmadas.
 
 Chrome DevTools MCP ou outra ferramenta de navegador adequada pode inspecionar e capturar a renderização real. Nenhuma ferramenta é presumida disponível e nenhuma ausência deve ser coberta por screenshots fictícios. Quando uma tarefa afeta apresentação ou interação, a revisão visual externa é requisito de aceite: sem autorização ou evidência, o resultado é `BLOCKED` salvo falha confirmada (`FAIL`). Chamadas à Responses API enviam somente entradas explicitamente selecionadas, usam `store=false` e exigem autorização e configuração de custo por tarefa; operações da Images API também exigem autorização e enviam apenas campos suportados pelo endpoint. O helper offline não comprova chamada real à API nem qualidade visual de aplicação.
 
@@ -200,7 +238,8 @@ cada execução (`current`/`isolated`) e não roda somente por ser lida ou edita
 
 ## Fluxo autônomo de implementação visual (qualquer frontend)
 
-Para instruir um projeto consumidor, disponibilize as **pastas completas** das skills e declare no `AGENTS.md` aplicável:
+Para instruir um projeto consumidor, disponibilize as **pastas completas** das skills e declare no `AGENTS.md` aplicável
+(com um `CLAUDE.md` que importe `@AGENTS.md` para o Claude Code):
 
 ```md
 - Use `global-doc-agent` nas tarefas deste projeto.
@@ -212,8 +251,8 @@ Para instruir um projeto consumidor, disponibilize as **pastas completas** das s
 
 O ciclo de fidelidade visual está centralizado nas skills e funciona com Vue, Nuxt, React, Next.js, Blade, Flutter ou outra stack compatível. Stitch/MCP, Impeccable e Playwright são integrações condicionais, não pré-requisitos universais. Em sistemas configuráveis ou multi-tenant, preserve contratos e consumidores existentes; não associe layouts fixos a domínios.
 
-Um `AGENTS.md` orienta o Codex, mas não registra nem instala uma skill. Atualizar este repositório **não atualiza automaticamente** cópias em outros ambientes. Copie/sincronize a pasta completa para um caminho reconhecido, confirme sua descoberta e mantenha o bootstrap no `AGENTS.md` pertinente.
+Um `AGENTS.md` orienta o Codex e um `CLAUDE.md` orienta o Claude Code, mas nenhum deles registra nem instala uma skill. Atualizar este repositório **não atualiza automaticamente** cópias em outros ambientes. Copie/sincronize a pasta completa para um caminho reconhecido, confirme sua descoberta e mantenha o bootstrap no `AGENTS.md`/`CLAUDE.md` pertinente.
 
 ## Sincronização centralizada
 
-Para distribuir atualizações das pastas completas das skills para o catálogo local do Codex, consulte [o guia de sincronização](docs/skills-sync.md). O processo usa dry-run por padrão, preserva modificações locais e permite agendamento opcional após validação. Atualizar o catálogo não altera automaticamente o AGENTS.md dos projetos.
+Para distribuir atualizações das pastas completas das skills para o catálogo local do Codex ou do Claude Code, consulte [o guia de sincronização](docs/skills-sync.md). O processo usa dry-run por padrão, preserva modificações locais e permite agendamento opcional após validação. Atualizar o catálogo não altera automaticamente o AGENTS.md ou o CLAUDE.md dos projetos.

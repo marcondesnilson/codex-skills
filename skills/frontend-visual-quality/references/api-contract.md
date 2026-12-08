@@ -1,7 +1,7 @@
 # Contrato da revisão visual
 
 A saída é consultiva, não é decisão de aceite, plano executável, instrução para implementar nem substituto da inspeção
-da aplicação real. O helper valida schema e referências antes de registrar uma resposta. O Codex compara o conteúdo com
+da aplicação real. O helper valida schema e referências antes de registrar uma resposta. O agente (Codex ou Claude Code) compara o conteúdo com
 a interface e os critérios declarados.
 
 ## Cobertura e capturas
@@ -54,4 +54,4 @@ estimativa e settlement.
 
 O gate visual integrado só aceita evidência ligada ao fingerprint do build corrente e cobertura completa. Screenshots
 de outro build, plataforma, viewport, escala ou estado são stale para esse aceite. A aprovação final é derivada pelo
-Codex em evidência separada; a resposta da API nunca decide o resultado do QA.
+agente em evidência separada; a resposta da API nunca decide o resultado do QA.

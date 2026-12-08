@@ -1,6 +1,6 @@
 ---
 name: commit-projects
-description: Analyze the complete current Git diff, reconcile required project documentation, apply independent Semantic Versioning bumps, and commit one or multiple repositories in the current workspace. Use when the user explicitly asks Codex to execute the version-and-commit workflow across the current project or projects.
+description: Analyze the complete current Git diff, reconcile required project documentation, apply independent Semantic Versioning bumps, and commit one or multiple repositories in the current workspace. Use when the user explicitly asks the agent (Codex or Claude Code) to execute the version-and-commit workflow across the current project or projects.
 ---
 
 # Commit projects
@@ -19,13 +19,15 @@ Do not create a commit merely because this skill was read or mentioned in docume
 when the user explicitly asks to execute it, for example:
 
 ```text
-$commit-projects
+$commit-projects        # Codex
+/commit-projects        # Claude Code
 ```
 
 or:
 
 ```text
 Execute integralmente o $commit-projects agora.
+Execute integralmente o /commit-projects agora.
 ```
 
 Read-only discovery is allowed before mutation. Do not initialize Git, discard changes, rewrite history, reset files,
@@ -39,7 +41,7 @@ or perform external side effects.
 
 Before acting, locate and read the applicable instructions in this order:
 
-1. every applicable `AGENTS.md`, from the workspace root down to the repository;
+1. every applicable `AGENTS.md` and `CLAUDE.md` (including `CLAUDE.local.md` and `.claude/rules/` when present), from the workspace root down to the repository;
 2. a workspace or repository `commit.md`, when present;
 3. `documentation/index.md`, current-state MOCs, and documentation relevant to changed files;
 4. repository manifests, tests, routes, and executable configuration needed to verify the documentation.
@@ -131,7 +133,7 @@ conventions.
 
 Before classifying or bumping the version:
 
-1. Locate the project's normative documentation using its `AGENTS.md`, MOCs, README, docs tree, or established equivalent.
+1. Locate the project's normative documentation using its `AGENTS.md`/`CLAUDE.md`, MOCs, README, docs tree, or established equivalent.
 2. Compare the documentation with the reviewed diff, manifests, routes, tests, workflows, and runtime configuration.
 3. When documentation is absent, incomplete, or stale, create or update the smallest appropriate document from confirmed
    facts. Follow the project's existing structure and update indexes, frontmatter, links, and backlinks when applicable.

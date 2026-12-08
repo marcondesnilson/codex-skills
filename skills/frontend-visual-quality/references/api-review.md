@@ -1,6 +1,6 @@
 # Revisão visual e operações pela API
 
-A revisão visual externa é consultiva. Em tarefas de `$qa-projects` com impacto de apresentação ou interação, ela também
+A revisão visual externa é consultiva. Em tarefas da skill `qa-projects` com impacto de apresentação ou interação, ela também
 é um requisito do gate de aceite: a falta de serviço, autorização ou evidência deixa o resultado `BLOCKED`, salvo uma
 falha confirmada (`FAIL`). A revisão externa e a permissão para executar uma chamada são campos independentes. Uma
 chave de API, uma autorização de ambiente `current`/`isolated` ou o limite de ciclos não autoriza uma chamada.
@@ -35,7 +35,7 @@ O diretório padrão é `${XDG_STATE_HOME:-~/.local/state}/frontend-visual-quali
 `VISUAL_REVIEW_EVIDENCE_ROOT` ou `--evidence-root`. Ele fica fora do worktree e é criado com permissões privadas.
 Capturas, brief, critérios, direção adotada, achados anteriores e build servido são vinculados por hashes. A revisão de
 um ciclo posterior recebe o conteúdo completo da direção e dos achados anteriores, além de IDs, para não perder o
-contexto. Uma resposta do revisor continua sendo sugestão: o Codex confronta cada achado com a aplicação real; nenhum
+contexto. Uma resposta do revisor continua sendo sugestão: o agente confronta cada achado com a aplicação real; nenhum
 resultado, nem mesmo uma lista vazia, aprova a tarefa automaticamente.
 
 Para cada critério visual, associe tela/região, estado, plataforma, IDs de capturas obrigatórias e evidência. A captura

@@ -65,7 +65,7 @@ def validate_acceptance_plan(value: object) -> dict:
             "id": "external_visual_review",
             "category": "VISUAL",
             "required": True,
-            "description": "Required external visual review and Codex evidence evaluation.",
+            "description": "Required external visual review and agent evidence evaluation.",
         })
     return {"schema_version": 1, "frontend_impact": value["frontend_impact"], "components": components, "checks": normalized}
 
@@ -226,7 +226,7 @@ def _visual_gate_state(task_dir: Path, manifest: dict, state: dict) -> tuple[str
         return "BLOCKED", "Visual review lacks complete criterion-to-screen coverage or intact evidence: " + ", ".join(missing)
     result = state.get("check_results", {}).get("external_visual_review")
     if not result or result.get("related_call_id") != attempts[-1]["call_id"] or set(result.get("review_ids", [])) != calls:
-        return "BLOCKED", "Codex evaluation of the consolidated visual evidence is not recorded."
+        return "BLOCKED", "Agent evaluation of the consolidated visual evidence is not recorded."
     return None, None
 
 

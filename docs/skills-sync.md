@@ -1,9 +1,9 @@
 # Sincronização centralizada das skills
 
-O repositório `codex-skills` é a fonte canônica. `scripts/sync-skills.py`
+O repositório `skills` é a fonte canônica. `scripts/sync-skills.py`
 sincroniza **pastas completas** de skills, incluindo `references/`, `schemas/`
 e `scripts/`. Ele requer `--destination`, preserva diferenças locais, não remove
-arquivos, não altera código consumidor nem `AGENTS.md` e não confirma que uma
+arquivos, não altera código consumidor, `AGENTS.md` nem `CLAUDE.md` e não confirma que uma
 sessão já aberta descobriu/recarregou uma skill.
 
 Diretórios `__pycache__` e arquivos `.pyc`/`.pyo` são excluídos antes da leitura
@@ -28,6 +28,21 @@ fluxo determinístico, solicite a skill explicitamente na tarefa.
 
 Fonte sobre os caminhos: [instalação manual de skills do Codex](https://developers.openai.com/api/reference/cli).
 
+### Claude Code
+
+O Claude Code descobre skills em `.claude/skills/<nome>/SKILL.md` no projeto e
+em `~/.claude/skills/<nome>/SKILL.md` no escopo do usuário. O formato da pasta
+é o mesmo usado pelo Codex, então a mesma distribuição serve aos dois agentes;
+`agents/openai.yaml` é metadado do Codex e é ignorado pelo Claude Code.
+
+O Claude Code lê `CLAUDE.md`, não `AGENTS.md`. Para reaproveitar o bootstrap
+existente, crie um `CLAUDE.md` com a linha `@AGENTS.md`. Skills de invocação
+explícita são chamadas com `/nome` (por exemplo, `/qa-projects --env=current`
+ou `/commit-projects`). Confira a descoberta com `/skills` ou digitando `/`
+em uma sessão nova; skills adicionadas durante uma sessão podem exigir reinício.
+
+Fonte: [skills no Claude Code](https://code.claude.com/docs/en/skills).
+
 ### Corrigir uma instalação duplicada
 
 Se o catálogo listar `commit-projects` em `~/.agents/skills/` e em
@@ -45,32 +60,44 @@ Execute no checkout que contém a versão desejada. Sempre informe o destino.
 
 ```bash
 # Simular; não grava arquivos
-python3 scripts/sync-skills.py --source "$PWD" --destination /tmp/codex-skills-check
+python3 scripts/sync-skills.py --source "$PWD" --destination /tmp/skills-check
 
 # Aplicar em um diretório temporário para revisar a cópia completa
-python3 scripts/sync-skills.py --source "$PWD" --destination /tmp/codex-skills-check --apply
+python3 scripts/sync-skills.py --source "$PWD" --destination /tmp/skills-check --apply
 ```
 
 Para validar alterações ainda não publicadas, `--source` deve apontar para
 este checkout local. Não clone `main` e trate a cópia como se contivesse mudanças
 que ainda não foram publicadas.
 
-Para sincronizar um catálogo Codex já confirmado, escolha explicitamente o
+Para sincronizar um catálogo Codex ou Claude Code já confirmado, escolha explicitamente o
 destino apropriado ao ambiente. Exemplos de destinos documentados:
 
 ```bash
 # Skill do projeto consumidor (execute na raiz do projeto)
-python3 /caminho/codex-skills/scripts/sync-skills.py \
-  --source /caminho/codex-skills --destination "$PWD/.agents/skills"
+python3 /caminho/skills/scripts/sync-skills.py \
+  --source /caminho/skills --destination "$PWD/.agents/skills"
 
 # Catálogo do usuário, se esse caminho estiver reconhecido pelo runtime
-python3 /caminho/codex-skills/scripts/sync-skills.py \
-  --source /caminho/codex-skills --destination "$HOME/.agents/skills"
+python3 /caminho/skills/scripts/sync-skills.py \
+  --source /caminho/skills --destination "$HOME/.agents/skills"
+
+# Claude Code: skill do projeto consumidor (execute na raiz do projeto)
+python3 /caminho/skills/scripts/sync-skills.py \
+  --source /caminho/skills --destination "$PWD/.claude/skills"
+
+# Claude Code: catálogo do usuário
+python3 /caminho/skills/scripts/sync-skills.py \
+  --source /caminho/skills --destination "$HOME/.claude/skills"
 ```
+
+Cada destino tem seu próprio manifesto `.codex-skills-sync.json`; para usar os
+dois agentes, execute o sincronizador uma vez por destino. O nome do manifesto mantém o prefixo
+`codex-skills` por compatibilidade com instalações existentes.
 
 O exemplo não é uma autorização para instalar agora nem substitui a confirmação
 do caminho suportado pelo runtime. Não direcione o sincronizador a `~/.agents`,
-`~/.codex` ou a outro projeto sem decisão explícita para a tarefa.
+`~/.codex`, `~/.claude` ou a outro projeto sem decisão explícita para a tarefa.
 
 O primeiro uso **não sobrescreve arquivos existentes**: arquivos diferentes
 são conflitos, a menos que seu conteúdo corresponda ao manifesto
@@ -107,5 +134,5 @@ O sincronizador não instala cron nem timers. Um operador pode agendar execuçõ
 somente depois de testar e escolher o destino. Fixe uma referência de release
 quando aplicável, revise as mudanças de instruções e acompanhe conflitos antes
 de aplicar atualizações futuras. Uma atualização de skills não atualiza o
-`AGENTS.md` dos consumidores e não prova que uma sessão ativa recarregou o
+`AGENTS.md`/`CLAUDE.md` dos consumidores e não prova que uma sessão ativa recarregou o
 catálogo.

@@ -1,6 +1,6 @@
 ---
 name: frontend-doc-agent
-description: Aplicar padrões obrigatórios e incrementais de frontend, documentação e SonarQube. Use sempre que esta skill for citada no AGENTS.md aplicável ou quando a tarefa envolver código de interface, experiência visual ou frontend.
+description: Aplicar padrões obrigatórios e incrementais de frontend, documentação e SonarQube. Use sempre que esta skill for citada no AGENTS.md ou CLAUDE.md aplicável ou quando a tarefa envolver código de interface, experiência visual ou frontend.
 ---
 
 # CONTEXTO
@@ -9,7 +9,7 @@ Skill de apoio para mudancas de frontend em qualquer linguagem, framework ou pla
 
 # OBRIGATORIEDADE E ESCOPO
 
-- Se esta skill estiver citada no `AGENTS.md` aplicável, seguir suas instruções em toda tarefa de frontend dentro desse escopo.
+- Se esta skill estiver citada no `AGENTS.md` ou `CLAUDE.md` aplicável, seguir suas instruções em toda tarefa de frontend dentro desse escopo.
 - Não substituir, flexibilizar ou ignorar estas regras por preferência própria. Em caso de conflito, seguir instruções de maior prioridade e informar o conflito.
 - Em frontend existente, aplicar os padrões somente aos componentes, estilos, estado, testes, documentação e contratos diretamente tocados pela tarefa.
 - Inspecionar apenas o contexto necessário para entender e validar o fluxo afetado. Não procurar problemas nem modernizar telas, componentes, rotas ou módulos não relacionados.

@@ -7,11 +7,11 @@ description: Orientar criação, redesign e refinamento visual de interfaces web
 
 Use esta skill quando a tarefa alterar apresentação ou interação. Respeite as instruções superiores e o escopo do usuário. A autorização para redesign vale somente até onde o usuário pediu. Correção exclusivamente funcional ou tarefa sem mudança de interface não exige auditoria visual completa.
 
-Esta skill fornece instruções ao Codex. Use o navegador, a janela nativa, o emulador ou o dispositivo disponível para capturar e inspecionar a aplicação real. O helper em `scripts/visual_review.py` oferece operações locais de aceite e, somente com autorização específica por tarefa, envia à Responses API ou à Images API arquivos locais explicitamente selecionados. O Codex implementa a mudança, compara os achados com a aplicação, decide correções e relata o resultado. O helper não controla navegador, não executa comandos recebidos do revisor, não aplica código e não aprova a tarefa.
+Esta skill fornece instruções ao agente de código (Codex ou Claude Code). Use o navegador, a janela nativa, o emulador ou o dispositivo disponível para capturar e inspecionar a aplicação real. O helper em `scripts/visual_review.py` oferece operações locais de aceite e, somente com autorização específica por tarefa, envia à Responses API ou à Images API arquivos locais explicitamente selecionados. O agente implementa a mudança, compara os achados com a aplicação, decide correções e relata o resultado. O helper não controla navegador, não executa comandos recebidos do revisor, não aplica código e não aprova a tarefa.
 
 # Fluxo
 
-1. Delimite a rota, os componentes, estados, escopo de usuário e critérios de aceite. Leia as instruções pertinentes do projeto e o design system existente. Em `$qa-projects`, declare um plano antes dos checks e preserve a escolha `current`/`isolated` dessa skill.
+1. Delimite a rota, os componentes, estados, escopo de usuário e critérios de aceite. Leia as instruções pertinentes do projeto e o design system existente. Na skill `qa-projects` (`$qa-projects` no Codex, `/qa-projects` no Claude Code), declare um plano antes dos checks e preserve a escolha `current`/`isolated` dessa skill.
 2. Escolha o modo **criação** ou **fidelidade**; leia a [referência de criação](references/creation-mode.md) ou a [referência de fidelidade](references/fidelity-mode.md).
 3. Crie a pasta de evidências da tarefa e, quando houver prévia executável e ferramenta adequada à plataforma, capture o estado inicial real da aplicação. Registre rota, viewport, tema, estado, ferramenta e hash da captura. Não invente screenshots.
 4. Implemente somente o escopo solicitado. Execute as verificações funcionais pertinentes.
@@ -25,7 +25,7 @@ Esta skill fornece instruções ao Codex. Use o navegador, a janela nativa, o em
 - O escopo e os critérios de aceite estão registrados.
 - As regras do modo escolhido foram seguidas; adaptações e condições não validadas estão identificadas.
 - As verificações funcionais e inspeções reais da interface são relatadas separadamente, com rota, viewport, tema, estado, ferramenta e hashes das evidências.
-- A revisão por API consta como **não executada**, **falhou/não aprovada** ou **achados consultivos avaliados pelo Codex**. Lista vazia de achados nunca aprova a tarefa.
+- A revisão por API consta como **não executada**, **falhou/não aprovada** ou **achados consultivos avaliados pelo agente**. Lista vazia de achados nunca aprova a tarefa.
 - A conclusão geral reflete somente evidências inspecionadas. Atingir o limite de ciclos não significa sucesso; não alegue equivalência pixel a pixel sem medição apropriada.
 - Em QA integrado, cada critério visual aponta para tela, região, estado, plataforma e IDs de capturas obrigatórias; uma captura ausente, obsoleta ou sem proveniência não pode ser aceita.
 - Relacione a evidência ao build servido, não apenas ao Git `HEAD`. Mudança de versão/build/configuração/direção/assets invalida checks e capturas que não correspondam ao fingerprint corrente.

@@ -1,24 +1,25 @@
 ---
 name: qa-projects
-description: Executar Quality Gate de um ou vários projetos, incluindo aplicação real, revisão de UX e Visual QA quando houver interface, testes e regressões, correção segura e resultado baseado em evidências. Use para QA profundo ou $qa-projects com current escolhido a cada execução sem --env e suporte a --env=current ou --env=isolated; não faz commit, release ou deploy.
+description: Executar Quality Gate de um ou vários projetos, incluindo aplicação real, revisão de UX e Visual QA quando houver interface, testes e regressões, correção segura e resultado baseado em evidências. Use para QA profundo ou $qa-projects (Codex) / /qa-projects (Claude Code) com current escolhido a cada execução sem --env e suporte a --env=current ou --env=isolated; não faz commit, release ou deploy.
 ---
 
 # QA projects
 
-Executar QA depois da implementação e antes de `$commit-projects`. O objetivo é encontrar motivos reais pelos quais o código não deveria ser enviado, corrigir problemas seguros no escopo e aprovar somente com evidências suficientes. Build, lint, testes existentes, resposta HTTP bem-sucedida ou inicialização isoladamente não demonstram correção funcional. QA inclui execução real do produto, validação funcional, visual, UX, acessibilidade e regressão sempre que houver interface e ferramentas disponíveis.
+Executar QA depois da implementação e antes de `commit-projects`. O objetivo é encontrar motivos reais pelos quais o código não deveria ser enviado, corrigir problemas seguros no escopo e aprovar somente com evidências suficientes. Build, lint, testes existentes, resposta HTTP bem-sucedida ou inicialização isoladamente não demonstram correção funcional. QA inclui execução real do produto, validação funcional, visual, UX, acessibilidade e regressão sempre que houver interface e ferramentas disponíveis.
 
 ## Invocação e escolha do ambiente
 
-Esta é uma skill global instalada no ambiente Codex, no mesmo formato `skills/<nome>/SKILL.md` de
-`commit-projects`. Os argumentos abaixo são instruções da invocação da skill no chat, não um executável de shell.
+Esta é uma skill global compatível com Codex e Claude Code, no mesmo formato `skills/<nome>/SKILL.md` de
+`commit-projects`. No Codex ela é invocada como `$qa-projects`; no Claude Code, como `/qa-projects`. No Claude Code, os
+argumentos digitados após o comando chegam ao contexto da skill (por exemplo, `ARGUMENTS: --env=current`). Os argumentos abaixo são instruções da invocação da skill no chat, não um executável de shell.
 Aplicar ao workspace atual ou ao escopo explicitamente solicitado, independentemente da stack.
 Ler/citar esta skill para editar suas instruções não inicia QA do projeto.
 
-| Invocação | Comportamento |
+| Invocação (Codex / Claude Code) | Comportamento |
 | --- | --- |
-| `$qa-projects` | Perguntar qual ambiente usar nesta execução, antes de qualquer teste com banco/estado. |
-| `$qa-projects --env=current` | Usar o desenvolvimento configurado, sem perguntar qual ambiente utilizar. |
-| `$qa-projects --env=isolated` | Preparar QA independente e descartável, sem perguntar qual ambiente utilizar. |
+| `$qa-projects` / `/qa-projects` | Perguntar qual ambiente usar nesta execução, antes de qualquer teste com banco/estado. |
+| `$qa-projects --env=current` / `/qa-projects --env=current` | Usar o desenvolvimento configurado, sem perguntar qual ambiente utilizar. |
+| `$qa-projects --env=isolated` / `/qa-projects --env=isolated` | Preparar QA independente e descartável, sem perguntar qual ambiente utilizar. |
 
 Sem `--env`, perguntar **em toda nova execução**, mesmo que uma execução anterior tenha escolhido um modo:
 
@@ -26,7 +27,7 @@ Sem `--env`, perguntar **em toda nova execução**, mesmo que uma execução ant
 > 1. AMBIENTE ATUAL (`current`): desenvolvimento e banco já configurados, preservando os dados existentes.
 > 2. AMBIENTE ISOLADO (`isolated`): ambiente próprio e descartável para QA.
 
-Usar a ferramenta de pergunta disponível ou uma pergunta direta quando necessário. Não selecionar por histórico,
+Usar a ferramenta de pergunta disponível (por exemplo, `AskUserQuestion` no Claude Code) ou uma pergunta direta quando necessário. Não selecionar por histórico,
 memória, preferência inferida, resposta ausente ou timeout. Enquanto aguarda, pode ler documentação, revisar o diff,
 montar o plano e executar checks comprovadamente sem acesso a banco/estado de aplicação. Não iniciar containers,
 seeds, migrations, workers, testes com persistência ou fluxos autenticados antes da escolha.
@@ -127,7 +128,7 @@ encerrar com a validação incompleta, relatar BLOCKED com o requisito exato pen
 
 ## Limites e segurança
 
-- Esta skill não executa commit, push, tag, merge, release, deploy, staging ou bump de versão e não invoca `$commit-projects`. A menção à próxima etapa não autoriza executá-la.
+- Esta skill não executa commit, push, tag, merge, release, deploy, staging ou bump de versão e não invoca `commit-projects`. A menção à próxima etapa não autoriza executá-la.
 - Preservar alterações do usuário, inclusive a separação entre index e worktree. Não usar reset, clean, stash ou restauração destrutiva para facilitar testes.
 - Revisar o diff inteiro e seus consumidores; limitar correções automáticas aos problemas causados ou agravados pelas mudanças atuais e à cobertura/documentação correspondente. Reportar problemas preexistentes sem refatorações arbitrárias.
 - Em um pedido explícito de QA do produto, corrigir também defeitos objetivos, localizados e seguros nos fluxos de interface efetivamente exercitados, mesmo quando já existiam antes do diff, se a correção estiver dentro da tarefa e não alterar regra de negócio/contrato inesperadamente. Para os demais problemas preexistentes, registrar evidência e severidade sem ampliar o escopo.
@@ -139,7 +140,7 @@ encerrar com a validação incompleta, relatar BLOCKED com o requisito exato pen
 
 ## 1. Entender o escopo antes de testar
 
-Ler os `AGENTS.md` aplicáveis, da raiz até as subpastas afetadas, README, documentação técnica, `documentation/index.md`/MOCs quando presentes e instruções de desenvolvimento/teste. Respeitar skills exigidas pelo projeto. Descoberta somente de leitura é permitida para localizar essas instruções; ler antes de executar scripts/testes ou editar.
+Ler os `AGENTS.md` e `CLAUDE.md` aplicáveis, da raiz até as subpastas afetadas, README, documentação técnica, `documentation/index.md`/MOCs quando presentes e instruções de desenvolvimento/teste. Respeitar skills exigidas pelo projeto. Descoberta somente de leitura é permitida para localizar essas instruções; ler antes de executar scripts/testes ou editar.
 
 Usar o diretório solicitado ou o workspace atual como escopo. Identificar o repositório que o contém e repositórios independentes/submódulos dentro do escopo; não explorar irmãos alheios quando o workspace está dentro de um repositório. Deduplicar caminhos canônicos. Não confundir subpastas comuns com repositórios independentes, nem componentes de um monorepo com repos separados. Descobrir componentes em qualquer profundidade pertinente, sem depender de nomes como `api`, `web` ou `apps`.
 
@@ -309,7 +310,7 @@ Ler, copiar ou editar esta skill e seus agents não inicia QA de um produto.
   requeridas. Registre build servido, origem/configuração/direção/assets por fingerprint, ambiente, dispositivo/janela,
   viewport e escala. Não use `HEAD` sozinho como identidade do build.
 - Uma resposta do modelo não aprova o projeto. Compare o conteúdo da direção adotada, os findings completos e a revisão
-  com a aplicação real; registre a avaliação do Codex como evidência para a mesma versão/build revisada. Um resultado
+  com a aplicação real; registre a avaliação do agente como evidência para a mesma versão/build revisada. Um resultado
   ausente, screenshot incompleto ou stale não pode virar warning para obter PASS.
 - Preserve a classificação de sugestões subjetivas versus defeitos confirmados, o limite de correção dentro do escopo,
   a proteção contra regressões, a minimização de dados e os controles `current`/`isolated` das seções anteriores.
@@ -392,4 +393,4 @@ RESULTADO FINAL:
 PASS | PASS WITH WARNINGS | FAIL | BLOCKED
 ```
 
-Preservar a distinção `current`/`isolated`: imprimir `CURRENT` para modo `current`, `ISOLATED` para modo `isolated`, sem assumir modo quando ainda não escolhido. Escolher um único resultado agregado usando as regras da seção 9. Para `FAIL`/`BLOCKED`, explicar o impedimento e a evidência pendente. `PASS WITH WARNINGS` só cabe quando todos os checks obrigatórios passaram e cada ressalva foi demonstrada não bloqueante. Para `PASS`, finalizar com: “QA aprovado. Projeto apto para $commit-projects.” Para os demais resultados, não dizer que está apto a commitar. Nunca executar o commit como continuação automática.
+Preservar a distinção `current`/`isolated`: imprimir `CURRENT` para modo `current`, `ISOLATED` para modo `isolated`, sem assumir modo quando ainda não escolhido. Escolher um único resultado agregado usando as regras da seção 9. Para `FAIL`/`BLOCKED`, explicar o impedimento e a evidência pendente. `PASS WITH WARNINGS` só cabe quando todos os checks obrigatórios passaram e cada ressalva foi demonstrada não bloqueante. Para `PASS`, finalizar com: “QA aprovado. Projeto apto para commit-projects.” Para os demais resultados, não dizer que está apto a commitar. Nunca executar o commit como continuação automática.

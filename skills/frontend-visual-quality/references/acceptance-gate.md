@@ -44,7 +44,7 @@ python3 scripts/visual_review.py finalize --task-dir <task-dir>
 The finalizer derives the same conclusion into state, manifest, and report. It does not accept a caller-supplied result.
 Precedence is `FAIL` > `BLOCKED` > `PASS WITH WARNINGS` > `PASS`. A missing required test is `BLOCKED`, not a warning.
 Only recorded checks and evidence for the same current build count. A consultive model response is not itself an approval;
-Codex records the evaluation as an evidence-linked external visual check.
+The agent (Codex or Claude Code) records the evaluation as an evidence-linked external visual check.
 
 Backend-only plans do not need visual configuration or API authorization. Reading or changing the QA skill does not
 create a task, start a product test, or count as product QA.
@@ -54,7 +54,7 @@ create a task, start a product test, or count as product QA.
 Registre a matriz inteira com `record-criteria --task-dir <task-dir> --criteria <matrix.json>`
 antes da primeira consulta. Cada lote recebe o subconjunto exato dos critérios e um `--batch-id`.
 O agregador mantém a tentativa mais recente por linha no mesmo build, direção e versão da matriz.
-Uma tentativa que falhe mantém suas linhas pendentes. Ao consolidar, o check do Codex referencia o último
+Uma tentativa que falhe mantém suas linhas pendentes. Ao consolidar, o check do agente referencia o último
 call ID e fixa os IDs das tentativas que compõem a cobertura. Confirme os achados na aplicação.
 
 A CLI antiga de lote único fixa a matriz na primeira submissão. Uma matriz diferente exige

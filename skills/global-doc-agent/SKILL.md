@@ -1,6 +1,6 @@
 ---
 name: global-doc-agent
-description: Coordenar governança transversal, documentação, segurança e qualidade incremental em projetos e monorepos. Use quando citada no AGENTS.md ou ao implementar ou revisar mudanças que exijam consistência entre código, contratos, operação e documentação; consulte especialistas para implementação por stack.
+description: Coordenar governança transversal, documentação, segurança e qualidade incremental em projetos e monorepos. Use quando citada no AGENTS.md ou CLAUDE.md ou ao implementar ou revisar mudanças que exijam consistência entre código, contratos, operação e documentação; consulte especialistas para implementação por stack.
 ---
 
 # Global: governança transversal
@@ -11,7 +11,7 @@ outras skills automaticamente. Instalar a pasta completa, incluindo `references/
 
 ## Princípios obrigatórios
 
-- Quando citada no `AGENTS.md` aplicável, cumprir esta skill em toda tarefa desse escopo.
+- Quando citada no `AGENTS.md` ou `CLAUDE.md` aplicável, cumprir esta skill em toda tarefa desse escopo.
 - Antes de editar, consultar documentação e confirmar o contrato no código, configuração e comportamento disponíveis.
 - Em projeto existente, atuar somente no fluxo tocado e dependências/contratos diretamente necessários. Não auditar,
   refatorar, modernizar ou corrigir legado não relacionado. Dívida incidental fica intacta, salvo impedimento real.
@@ -39,7 +39,7 @@ não for óbvia ou quando dispensar um requisito esperado. Lacunas de produto fo
 A hierarquia real de instruções do ambiente prevalece: esta skill não eleva arquivos locais acima de instruções de
 sistema/desenvolvedor ou do pedido explícito. Dentro das regras do projeto:
 
-1. Respeitar requisitos explícitos, `AGENTS.md` aplicável e restrições de segurança, integridade e privacidade.
+1. Respeitar requisitos explícitos, `AGENTS.md`/`CLAUDE.md` aplicáveis e restrições de segurança, integridade e privacidade.
 2. Preservar contratos, arquitetura e convenções locais documentadas e confirmadas no fluxo real.
 3. Aplicar requisitos globais; especializações detalham a implementação e não dispensam o requisito transversal.
 4. Usar padrões da stack onde não houver decisão local; recomendações opcionais ficam por último.

@@ -1,6 +1,6 @@
 ---
 name: laravel-doc-agent
-description: Aplicar padrões obrigatórios e incrementais de Laravel, documentação, SonarQube e SSE com Redis Streams. Use sempre que esta skill for citada no AGENTS.md aplicável ou quando a tarefa envolver código, configuração, testes ou arquitetura Laravel.
+description: Aplicar padrões obrigatórios e incrementais de Laravel, documentação, SonarQube e SSE com Redis Streams. Use sempre que esta skill for citada no AGENTS.md ou CLAUDE.md aplicável ou quando a tarefa envolver código, configuração, testes ou arquitetura Laravel.
 ---
 
 # CONTEXTO
@@ -9,7 +9,7 @@ Skill de apoio para mudanças em projetos Laravel.
 
 # OBRIGATORIEDADE E ESCOPO
 
-- Se esta skill estiver citada no `AGENTS.md` aplicável, seguir suas instruções em toda tarefa Laravel dentro desse escopo.
+- Se esta skill estiver citada no `AGENTS.md` ou `CLAUDE.md` aplicável, seguir suas instruções em toda tarefa Laravel dentro desse escopo.
 - Não substituir, flexibilizar ou ignorar estas regras por preferência própria. Em caso de conflito, seguir instruções de maior prioridade e informar o conflito.
 - Em Laravel existente, aplicar os padrões somente ao fluxo, código, configuração, testes, documentação e contratos diretamente tocados pela tarefa.
 - Inspecionar apenas rotas, classes, dependências e documentação necessárias para entender e validar a mudança. Não procurar problemas nem auditar módulos não relacionados.

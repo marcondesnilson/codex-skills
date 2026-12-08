@@ -18,7 +18,7 @@ step.
 
 ## Decision and evidence flow
 
-1. `$qa-projects` preserves its environment prompt: every new run without `--env` asks `current` or `isolated` before
+1. `qa-projects` (`$qa-projects` in Codex, `/qa-projects` in Claude Code) preserves its environment prompt: every new run without `--env` asks `current` or `isolated` before
    any test that touches state. Reading these instructions does not request a choice or run checks.
 2. Declare the acceptance plan before execution. `frontend_impact` controls whether the required external visual check
    is added; `api_execution_authorized` is recorded separately. API authorization, API key presence, and environment
@@ -31,7 +31,7 @@ step.
 5. Run existing product checks and record sanitized, non-empty evidence files inside the private task folder. The gate
    verifies their hashes and same-build fingerprints again when finalizing.
 6. Compare the full adopted direction and prior findings against current application evidence. Treat suggestions as
-   consultive until Codex confirms the finding. A result with no model findings is not an approval.
+   consultive until the agent confirms the finding. A result with no model findings is not an approval.
 7. Derive the same result in task state, manifest, and report. Use `FAIL` > `BLOCKED` > `PASS WITH WARNINGS` > `PASS`.
    A missing required test is blocked; a confirmed failure remains fail even when other evidence is blocked.
 
