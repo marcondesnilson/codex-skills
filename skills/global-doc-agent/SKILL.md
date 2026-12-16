@@ -93,7 +93,8 @@ Os detalhes são obrigatórios nos respectivos escopos; não carregar todas as r
   Form Requests, Policies, Resources, controllers, auditoria, health e SSE. API pura não exige tela Sobre ou frontend.
 - `commit-projects`: consultar suas regras de versão/revisão quando pertinente, mas executar o fluxo de commits somente
   por pedido explícito. Ler ou citar a skill não concede autorização; push exige pedido separado.
-- Outras stacks: consultar skill pertinente somente se disponível. Flutter, React, Vue, DevOps, banco, segurança e testes
+- `flutter-doc-agent`: consultar em apps com SDK Flutter no pubspec.yaml, inclusive builds, cache e QA. Se ausente, informar e seguir o fluxo disponível.
+- Outras stacks: consultar skill pertinente somente se disponível. React, Vue, DevOps, banco, segurança e testes
   podem ganhar especialistas futuros; não presumir que já existem nem criar automaticamente.
 - Sem especialista disponível, usar documentação e mecanismos reais do projeto, mantendo os requisitos globais;
   informar uma falta apenas se limitar a implementação. Não simular chamada de ferramenta ou delegação inexistente.

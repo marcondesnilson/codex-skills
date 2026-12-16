@@ -6,6 +6,7 @@ Repositório público de skills reutilizáveis para projetos com Codex e Claude 
 
 - global-doc-agent
 - laravel-doc-agent
+- [flutter-doc-agent](skills/flutter-doc-agent/SKILL.md) (Flutter, QA em dispositivos e cache compartilhado entre agentes)
 - frontend-doc-agent
 - frontend-visual-quality (criação, redesign, refinamento e inspeção visual real)
 - qa-projects (QA funcional, visual, UX e regressão com current/isolated)
@@ -40,6 +41,7 @@ seu uso uma instrução do projeto, cite-a no arquivo que governa os arquivos en
 # Skills obrigatórias
 
 - Sempre use `global-doc-agent` antes de alterar este projeto.
+- Use também `flutter-doc-agent` ao tocar aplicativos Flutter. Para invocar diretamente, use `$flutter-doc-agent` no Codex ou `/flutter-doc-agent` no Claude Code.
 - Use também `laravel-doc-agent` em qualquer tarefa que toque código, configuração, testes ou documentação Laravel.
 - Use também `frontend-doc-agent` em qualquer tarefa que toque frontend, interface ou experiência visual.
 - Use `frontend-visual-quality` quando a tarefa altera apresentação ou interação em web, desktop ou aplicativo. Backend sem impacto na interface, documentação e refatorações internas seguem o QA aplicável ao seu escopo.
@@ -126,6 +128,7 @@ skills/
 │       ├── release-management.md
 │       ├── security-baseline.md
 │       └── tracking-and-audit.md
+├── flutter-doc-agent/ (SKILL.md, references/, scripts/, tests/)
 ├── frontend-doc-agent/SKILL.md
 ├── frontend-visual-quality/
 │   ├── SKILL.md

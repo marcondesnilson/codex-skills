@@ -5,6 +5,8 @@ description: Executar Quality Gate de um ou vários projetos, incluindo aplicaç
 
 # QA projects
 
+Para apps com SDK Flutter no pubspec.yaml, combine com `flutter-doc-agent` quando disponível. Coordene builds pelo gerenciador da skill, registre o cache antes/depois e valide o dispositivo real quando aplicável. Preserve a escolha de ambiente e só autorize manutenção em workspace exclusivo com permissão. Se a skill faltar, registre a limitação e prossiga com o QA disponível.
+
 Executar QA depois da implementação e antes de `commit-projects`. O objetivo é encontrar motivos reais pelos quais o código não deveria ser enviado, corrigir problemas seguros no escopo e aprovar somente com evidências suficientes. Build, lint, testes existentes, resposta HTTP bem-sucedida ou inicialização isoladamente não demonstram correção funcional. QA inclui execução real do produto, validação funcional, visual, UX, acessibilidade e regressão sempre que houver interface e ferramentas disponíveis.
 
 ## Invocação e escolha do ambiente
