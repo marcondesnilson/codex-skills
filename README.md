@@ -2,6 +2,21 @@
 
 Repositório público de skills reutilizáveis para projetos com Codex e Claude Code.
 
+## Atualizar as skills pelo Makefile
+
+Na raiz do repositório, com Make, Git e Python 3 instalados, escolha um comando.
+
+| Comando | Destino padrão |
+| --- | --- |
+| `make update` | Codex e Claude Code |
+| `make update-codex` | `~/.agents/skills` |
+| `make update-claude` | `~/.claude/skills` ou `$CLAUDE_CONFIG_DIR/skills` |
+
+Cada comando baixa a branch `main` em uma pasta temporária e aplica a sincronização sem alterar
+o checkout local. O comando conjunto usa a mesma revisão para os dois agentes. Em caso de conflito,
+preserva o arquivo local, tenta os demais destinos e retorna erro. Para personalizar os caminhos,
+use por exemplo `make update-codex CODEX_DIR="$HOME/.codex/skills"`. Execute `make` para ver a ajuda.
+
 ## Skills disponíveis
 
 - [global-doc-agent](skills/global-doc-agent/SKILL.md) (governança e memória compartilhada)
