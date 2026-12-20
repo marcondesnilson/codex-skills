@@ -26,6 +26,16 @@ Usa o campo simples `name` ou o nome da pasta e compara apenas o conteúdo de `S
 Confira também scripts e referências antes de retirar uma cópia. O diagnóstico não altera arquivos,
 não consulta plugins e não confirma quais caminhos a sessão carregou.
 
+### Arquivar duplicatas do Codex
+
+Com o checkout atualizado, rode `make update-codex`, `make preview-dedupe` e depois `make dedupe-codex`.
+Confira com `make doctor` e reabra o Codex. Apenas os caminhos padrão são aceitos.
+Para cada skill do checkout, o comando exige que a pasta em `~/.agents/skills` corresponda ao repositório
+(ignora caches Python). A pasta inteira em `~/.codex/skills`, inclusive se divergente, vai para o backup
+indicado em `~/.local/state/codex-skills/backups/`. Revise diferenças antes de aproveitar personalizações.
+Para restaurar uma pasta, mova-a de volta ao caminho original se estiver livre. Isso pode reintroduzir
+a duplicidade. O comando não altera o Claude Code.
+
 ## Skills disponíveis
 
 - [global-doc-agent](skills/global-doc-agent/SKILL.md) (governança e memória compartilhada)

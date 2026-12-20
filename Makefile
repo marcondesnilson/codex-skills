@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: doctor help update update-codex update-claude
+.PHONY: dedupe-codex preview-dedupe doctor help update update-codex update-claude
 
 REPO ?= https://github.com/marcondesnilson/codex-skills.git
 REF ?= main
@@ -9,10 +9,16 @@ CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/sk
 PROJECT ?= $(CURDIR)
 
 help:
+	@echo 'make preview-dedupe Simula o arquivamento das duplicatas do Codex'
+	@echo 'make dedupe-codex  Arquiva duplicatas do Codex com backup'
 	@echo 'make doctor         Lista possíveis duplicidades por agente'
 	@echo 'make update         Atualiza as skills do Codex e do Claude Code'
 	@echo 'make update-codex   Atualiza apenas o Codex'
 	@echo 'make update-claude  Atualiza apenas o Claude Code'
+
+preview-dedupe dedupe-codex:
+	@test "$(CODEX_DIR)" = "$(HOME)/.agents/skills" || { echo 'CODEX_DIR personalizado'; exit 1; }
+	@python3 scripts/dedupe-codex.py $(if $(filter dedupe-codex,$@),--apply)
 
 doctor:
 	@python3 scripts/skills-doctor.py "$(PROJECT)" "$(CODEX_DIR)" "$(CLAUDE_DIR)"
