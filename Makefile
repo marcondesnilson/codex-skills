@@ -1,15 +1,21 @@
 .DEFAULT_GOAL := help
-.PHONY: help update update-codex update-claude
+.PHONY: doctor help update update-codex update-claude
 
 REPO ?= https://github.com/marcondesnilson/codex-skills.git
 REF ?= main
 CODEX_DIR ?= $(HOME)/.agents/skills
 CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/skills
 
+PROJECT ?= $(CURDIR)
+
 help:
+	@echo 'make doctor         Lista possíveis duplicidades por agente'
 	@echo 'make update         Atualiza as skills do Codex e do Claude Code'
 	@echo 'make update-codex   Atualiza apenas o Codex'
 	@echo 'make update-claude  Atualiza apenas o Claude Code'
+
+doctor:
+	@python3 scripts/skills-doctor.py "$(PROJECT)" "$(CODEX_DIR)" "$(CLAUDE_DIR)"
 
 update update-codex update-claude:
 	@set -eu; \

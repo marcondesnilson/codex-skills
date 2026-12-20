@@ -17,6 +17,15 @@ o checkout local. O comando conjunto usa a mesma revisão para os dois agentes. 
 preserva o arquivo local, tenta os demais destinos e retorna erro. Para personalizar os caminhos,
 use por exemplo `make update-codex CODEX_DIR="$HOME/.codex/skills"`. Execute `make` para ver a ajuda.
 
+### Diagnosticar duplicidades
+
+Execute `make doctor PROJECT="/caminho/do/projeto"` na raiz deste repositório. Sem PROJECT, o diagnóstico
+considera o diretório atual. Ele lista candidatos por agente nas pastas pessoais e nas pastas do projeto
+até a raiz Git, incluindo o caminho legado `$CODEX_HOME/skills` (por padrão `~/.codex/skills`).
+Usa o campo simples `name` ou o nome da pasta e compara apenas o conteúdo de `SKILL.md`.
+Confira também scripts e referências antes de retirar uma cópia. O diagnóstico não altera arquivos,
+não consulta plugins e não confirma quais caminhos a sessão carregou.
+
 ## Skills disponíveis
 
 - [global-doc-agent](skills/global-doc-agent/SKILL.md) (governança e memória compartilhada)
