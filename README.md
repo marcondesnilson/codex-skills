@@ -17,6 +17,27 @@ o checkout local. O comando conjunto usa a mesma revisão para os dois agentes. 
 preserva o arquivo local, tenta os demais destinos e retorna erro. Para personalizar os caminhos,
 use por exemplo `make update-codex CODEX_DIR="$HOME/.codex/skills"`. Execute `make` para ver a ajuda.
 
+### Hooks globais de documentação
+
+Após atualizar este checkout, `make update` sincroniza as skills e registra os hooks de cada agente
+cuja sincronização terminou sem conflito. Os comandos individuais fazem o mesmo apenas no destino escolhido.
+Use somente fontes confiáveis, pois o script sincronizado executa nas sessões do usuário.
+O instalador usa `~/.codex/hooks.json` e `~/.claude/settings.json`, respeita CODEX_HOME e CLAUDE_CONFIG_DIR,
+salva um backup ao lado do JSON existente antes de alterá-lo e preserva comandos de terceiros.
+Use Python 3.9+ em shell POSIX. Configurações devem ser JSON válido e não podem ser links simbólicos.
+
+Reabra os agentes e revise os registros no Codex com `/hooks`. A confiança depende de aprovação no agente.
+`make hooks-status` e `make doctor` mostram registros e presença do script, sem comprovar autorização.
+`make hooks-remove` retira os comandos dos caminhos configurados. Use antes de mudar destinos.
+`make hooks-install` registra as cópias locais. Um novo update registra os hooks novamente.
+
+SessionStart e UserPromptSubmit orientam o agente a aplicar global-doc-agent sem editar AGENTS.md ou CLAUDE.md.
+Stop pede uma revisão uma vez se detectar mudança no estado de arquivos não documentais no Git e faltar
+Markdown não vazio em docs/ ou documentation/ na raiz. A verificação compara metadados do diretório de trabalho
+e salva apenas um resumo em ~/.cache/codex-skills/doc-hooks. Pode detectar edições simultâneas ou deixar passar
+mudanças já commitadas. Sem Git, em timeout ou sem estado inicial, só as orientações se aplicam.
+O agente escreve as notas quando permitido. Os hooks não criam arquivos no projeto nem garantem a atualidade do texto.
+
 ### Diagnosticar duplicidades
 
 Execute `make doctor PROJECT="/caminho/do/projeto"` na raiz deste repositório. Sem PROJECT, o diagnóstico

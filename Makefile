@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: dedupe-codex preview-dedupe doctor help update update-codex update-claude
+.PHONY: hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
 
 REPO ?= https://github.com/marcondesnilson/codex-skills.git
 REF ?= main
@@ -9,6 +9,9 @@ CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/sk
 PROJECT ?= $(CURDIR)
 
 help:
+	@echo 'make hooks-status   Verifica o registro dos hooks de documentação'
+	@echo 'make hooks-install  Registra hooks das skills já sincronizadas'
+	@echo 'make hooks-remove   Retira os registros de documentação'
 	@echo 'make preview-dedupe Simula o arquivamento das duplicatas do Codex'
 	@echo 'make dedupe-codex  Arquiva duplicatas do Codex com backup'
 	@echo 'make doctor         Lista possíveis duplicidades por agente'
@@ -20,7 +23,11 @@ preview-dedupe dedupe-codex:
 	@test "$(CODEX_DIR)" = "$(HOME)/.agents/skills" || { echo 'CODEX_DIR personalizado'; exit 1; }
 	@python3 scripts/dedupe-codex.py $(if $(filter dedupe-codex,$@),--apply)
 
-doctor:
+hooks-install hooks-remove hooks-status:
+	@python3 -I scripts/manage-hooks.py $(@:hooks-%=%) codex "$(CODEX_DIR)"
+	@python3 -I scripts/manage-hooks.py $(@:hooks-%=%) claude "$(CLAUDE_DIR)"
+
+doctor: hooks-status
 	@python3 scripts/skills-doctor.py "$(PROJECT)" "$(CODEX_DIR)" "$(CLAUDE_DIR)"
 
 update update-codex update-claude:
@@ -30,8 +37,10 @@ update update-codex update-claude:
 	trap 'rm -rf "$$tmp"' EXIT; \
 	git clone --quiet --depth 1 --branch "$(REF)" "$(REPO)" "$$tmp/source"; \
 	status=0; \
-	for dest in $(if $(filter update update-codex,$@),"$(CODEX_DIR)") $(if $(filter update update-claude,$@),"$(CLAUDE_DIR)"); do \
+	for agent in $(if $(filter update update-codex,$@),codex) $(if $(filter update update-claude,$@),claude); do \
+		case "$$agent" in codex) dest="$(CODEX_DIR)";; claude) dest="$(CLAUDE_DIR)";; esac; \
 		printf 'Atualizando %s\n' "$$dest"; \
-		python3 scripts/sync-skills.py --source "$$tmp/source" --destination "$$dest" --apply || status=$$?; \
+		python3 scripts/sync-skills.py --source "$$tmp/source" --destination "$$dest" --apply && \
+		python3 -I scripts/manage-hooks.py install "$$agent" "$$dest" || status=$$?; \
 	done; \
 	exit "$$status"
