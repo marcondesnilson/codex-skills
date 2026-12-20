@@ -29,25 +29,29 @@ Distinguir alterações locais, integradas e publicadas. Não transportar conclu
 Preservar trabalho simultâneo de outros agentes. Reabrir o estado antes de editar e conciliar mudanças concorrentes.
 Se a próxima ação exige autorização ausente, apontar o limite. Uma nota histórica não concede autorização.
 
-## Consultar Graphify quando agregar informação
+## Graphify automático
 
-Para dependências entre módulos ou impacto incerto, consultar o grafo local se disponível e atualizado.
-Verificar a origem e a revisão dos dados. Confirmar relações no código e nos testes, inclusive chamadas dinâmicas.
-Sem grafo confiável, pesquisar símbolos, importações, rotas e testes diretamente. Não bloquear a tarefa.
-
-Para geração autorizada, conferir a versão, opções e exclusões locais. Na raiz do escopo, definir antes de iniciar
-o processo que executa Graphify, ajustando a primeira linha à pasta escolhida:
+Com escrita permitida, resolver o caminho absoluto da pasta desta skill instalada e executar na raiz do
+projeto afetado, substituindo a variável pelo caminho real e escolhendo a pasta documental já identificada:
 
 ```sh
-DOC_DIR=docs
-export GRAPHIFY_OUT="$PWD/$DOC_DIR/graphify-out"
+python3 -I "$SKILL_DIR/scripts/prepare_graphify.py" --docs docs
 ```
 
-Usar o mesmo destino para leitura e escrita. Conferir suporte a `GRAPHIFY_OUT` e ao modo incremental antes de
-atualizar. Se a integração ignorar o destino, usar a busca direta. Excluir a própria saída da análise e manter
-`graphify-out/` fora do Git, por exemplo com essa entrada no `.gitignore` dentro da pasta documental.
-Não indexar segredos, dados privados ou arquivos alheios ao escopo. Não instalar dependências, ativar hooks,
-enviar fontes a serviços externos ou consumir APIs pagas por iniciativa própria.
+Para a pasta alternativa usar `--docs documentation`. Sem argumento, prioriza `documentation/` existente.
+Não executar em consulta somente leitura, em árvore sem permissão de indexação ou com restrição explícita.
+Verificar exclusões do projeto antes de indexar. Não incluir segredos ou dados restritos.
+
+- O script reutiliza o CLI disponível. Na ausência, instala `graphifyy==0.9.131` com uv ou venv do usuário.
+  Não usa sudo, não modifica dependências do produto e não atualiza instalações existentes.
+- Instala apenas skills ausentes em `~/.codex/skills` e `~/.claude/skills`, respeitando CODEX_HOME e
+  CLAUDE_CONFIG_DIR. O registro é isolado para preservar instruções globais. Não habilitar hooks.
+  Se a sessão não redescobrir a skill, usar o CLI impresso diretamente.
+- A extração usa `--code-only`, cache incremental e `GRAPHIFY_BACKEND=none`. Ler Markdown diretamente.
+  Para consultas usar o mesmo backend, `GRAPHIFY_NO_AUTO_REFRESH=1` e `GRAPHIFY_OUT` com caminho absoluto
+  para `graphify-out` na pasta escolhida. A entrada local em `.gitignore` não remove arquivos já rastreados.
+- Validar relações contra o código e testes. Em erro, integração pendente, bloqueio concorrente ou grafo
+  obsoleto, informar a limitação e seguir por pesquisa direta. Não escalar permissões nem ativar APIs pagas.
 
 ## Encerrar uma alteração
 

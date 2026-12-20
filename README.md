@@ -22,7 +22,14 @@ Após sincronizar a pasta completa de `global-doc-agent`, execute na raiz do pro
 Basta inicializar uma vez por projeto. Ambos leem as mesmas notas em `docs/` ou `documentation/`.
 Para retomar, peça “Continue de onde paramos e confirme o estado no Git”. Mantenha as instruções de uso
 obrigatório abaixo para novas sessões. O [guia de memória](skills/global-doc-agent/references/project-memory.md)
-explica como preservar o índice Obsidian e consultar Graphify opcionalmente, sem instalação automática.
+explica como preservar o índice Obsidian e preparar o Graphify automaticamente.
+
+Com a skill atualizada e ativa, em tarefas com escrita, o agente executa o
+[preparador](skills/global-doc-agent/scripts/prepare_graphify.py). Requer Python 3 com uv ou venv/pip
+e acesso ao pacote na primeira instalação. O CLI é compartilhado pelos dois agentes do mesmo usuário.
+A extração local usa apenas código, sem API de IA. O grafo fica em `graphify-out/` dentro da pasta
+documental. Se o preparo falhar, o agente segue com Markdown e busca direta. Sincronizar a skill,
+por si só, não executa o preparador.
 
 ## Compatibilidade: Codex e Claude Code
 

@@ -1,6 +1,6 @@
 ---
 name: global-doc-agent
-description: Coordenar governança transversal, documentação, segurança e qualidade incremental em projetos e monorepos. Use para inicializar ou retomar contexto, manter memória Markdown/Obsidian, consultar Graphify opcionalmente, quando citada no AGENTS.md ou CLAUDE.md ou ao implementar ou revisar mudanças que exijam consistência entre código, contratos, operação e documentação; consulte especialistas para implementação por stack.
+description: Coordenar governança transversal, documentação, segurança e qualidade incremental em projetos e monorepos. Use para inicializar ou retomar contexto, manter memória Markdown/Obsidian, preparar Graphify automaticamente, quando citada no AGENTS.md ou CLAUDE.md ou ao implementar ou revisar mudanças que exijam consistência entre código, contratos, operação e documentação; consulte especialistas para implementação por stack.
 ---
 
 # Global: governança transversal
@@ -54,6 +54,10 @@ indispensável; continuar o trabalho independente. Documentação divergente dev
    (`docs/` ou `documentation/`). Ler índice/MOC, contexto e estado atuais quando disponíveis, depois só as notas
    relevantes. Sem índice, consultar README e código. Em retomadas, inicialização, análise de impacto ou atualização
    documental, seguir [Memória do projeto](references/project-memory.md).
+   Na inicialização, retomada ou primeira tarefa com escrita permitida em cada projeto, executar automaticamente
+   o [preparo do Graphify](scripts/prepare_graphify.py) conforme a seção Graphify do guia acima. Repetir após
+   mudanças no código antes de entregar a outro agente. Esta instalação local específica é prevista pelo fluxo.
+   Respeitar restrições do ambiente e do usuário. Falhas não bloqueiam o restante da tarefa.
 2. Confirmar stack por manifests e estrutura: `artisan` + `composer.json`/dependências para Laravel,
    `pubspec.yaml`/SDK Flutter para Flutter, `package.json`/dependências e fontes para Node, React ou Vue.
    Não inferir pelo nome da pasta nem pela presença isolada de um arquivo.
