@@ -2,18 +2,27 @@
 import hashlib
 import json
 import os
+import shlex
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
+PREPARE = shlex.join(["python3", "-I", str(Path(__file__).resolve().with_name("prepare_graphify.py"))])
 RULE = (
     "Aplique global-doc-agent. Consulte o índice, contexto e estado relevantes em docs/ "
     "ou documentation/, preservando a estrutura existente. Em tarefa de escrita com "
     "mudança de código, inicialize a documentação ausente (index.md, context.md e "
     "current-state.md) ou atualize as notas afetadas e valide os links. "
     "Respeite restrições explícitas. Não altere AGENTS.md ou CLAUDE.md para instalar "
-    "esta regra. Em consultas somente leitura não crie arquivos."
+    "esta regra. Em consultas somente leitura não crie arquivos. "
+    "Em tarefa com alteração de código e indexação permitida, leia a global-doc-agent e "
+    "execute o preparador na raiz de cada projeto afetado, antes da implementação quando útil "
+    "e após a última alteração de código: " + PREPARE + " --docs docs. "
+    "Substitua docs por documentation se essa for a pasta do projeto. O preparador instala "
+    "Graphify ausente e atualiza o grafo local sem API paga. Confirme graphify-out/graph.json "
+    "na pasta escolhida. Se a execução falhar ou for vedada, informe o motivo concreto e "
+    "continue com busca direta; não presuma que o grafo existe."
 )
 
 
@@ -66,15 +75,22 @@ def main(data):
         state.unlink(missing_ok=True)
         if before == snapshot(root):
             return
-        for directory in ("docs", "documentation"):
-            folder = root / directory
-            if folder.is_dir() and any(p.is_file() and p.stat().st_size
-                                       for p in folder.rglob("*.[mM][dD]")):
-                return
-        print(json.dumps({"decision": "block", "reason":
-            "Há mudanças na árvore Git e não encontrei Markdown em docs/ ou documentation/. "
-            "Confira se são suas e se a tarefa permite documentação. Se aplicável, "
-            "inicialize as notas conforme global-doc-agent. Caso contrário, explique a restrição."}))
+        folders = [root / name for name in ("docs", "documentation")
+                   if (root / name).is_dir()]
+        issues = []
+        if not any(p.is_file() and p.stat().st_size for folder in folders
+                   for p in folder.rglob("*.[mM][dD]")
+                   if "graphify-out" not in p.relative_to(folder).parts):
+            issues.append("Não encontrei Markdown documental. Inicialize ou atualize as notas pertinentes.")
+        if not any((folder / "graphify-out/graph.json").is_file() and
+                   (folder / "graphify-out/graph.json").stat().st_size for folder in folders):
+            issues.append("Não encontrei graphify-out/graph.json. Execute na raiz do projeto: " +
+                          PREPARE + " --docs docs (ou --docs documentation, conforme a pasta existente).")
+        if issues:
+            print(json.dumps({"decision": "block", "reason":
+                "Há mudanças na árvore Git. Confira se são suas e se a tarefa permite escrita e indexação. " +
+                " ".join(issues) + " Se a execução já falhou ou foi vedada, informe a causa e conclua com "
+                "busca direta. Esta revisão ocorre uma vez por solicitação."}))
 
 
 if __name__ == "__main__":

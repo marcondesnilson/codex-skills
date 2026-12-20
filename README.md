@@ -32,8 +32,14 @@ Reabra os agentes e revise os registros no Codex com `/hooks`. A confiança depe
 `make hooks-install` registra as cópias locais. Um novo update registra os hooks novamente.
 
 SessionStart e UserPromptSubmit orientam o agente a aplicar global-doc-agent sem editar AGENTS.md ou CLAUDE.md.
+Os dois eventos iniciais também fornecem o caminho absoluto de `prepare_graphify.py` para o agente executar
+na raiz do projeto afetado, com escrita e indexação permitidas. O comando prepara o Graphify ausente e
+gera ou atualiza o grafo. O executável pode estar em um ambiente isolado fora do PATH.
 Stop pede uma revisão uma vez se detectar mudança no estado de arquivos não documentais no Git e faltar
-Markdown não vazio em docs/ ou documentation/ na raiz. A verificação compara metadados do diretório de trabalho
+Markdown não vazio ou `graphify-out/graph.json` não vazio em docs/ ou documentation/ na raiz.
+Uma falha de instalação ou restrição de indexação deve ser informada, sem bloquear indefinidamente o trabalho.
+A presença do arquivo não comprova a atualidade do grafo. Execute `make self-test` para reproduzir
+a verificação em repositórios Git temporários, inclusive o caso com documentação e sem grafo. A verificação compara metadados do diretório de trabalho
 e salva apenas um resumo em ~/.cache/codex-skills/doc-hooks. Pode detectar edições simultâneas ou deixar passar
 mudanças já commitadas. Sem Git, em timeout ou sem estado inicial, só as orientações se aplicam.
 O agente escreve as notas quando permitido. Os hooks não criam arquivos no projeto nem garantem a atualidade do texto.

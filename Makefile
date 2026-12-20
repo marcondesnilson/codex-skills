@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
+.PHONY: self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
 
 REPO ?= https://github.com/marcondesnilson/codex-skills.git
 REF ?= main
@@ -9,6 +9,7 @@ CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/sk
 PROJECT ?= $(CURDIR)
 
 help:
+	@echo 'make self-test      Testa a governança documental em ambiente temporário'
 	@echo 'make hooks-status   Verifica o registro dos hooks de documentação'
 	@echo 'make hooks-install  Registra hooks das skills já sincronizadas'
 	@echo 'make hooks-remove   Retira os registros de documentação'
@@ -26,6 +27,9 @@ preview-dedupe dedupe-codex:
 hooks-install hooks-remove hooks-status:
 	@python3 -I scripts/manage-hooks.py $(@:hooks-%=%) codex "$(CODEX_DIR)"
 	@python3 -I scripts/manage-hooks.py $(@:hooks-%=%) claude "$(CLAUDE_DIR)"
+
+self-test:
+	@python3 -I tests/test_documentation_hook.py
 
 doctor: hooks-status
 	@python3 scripts/skills-doctor.py "$(PROJECT)" "$(CODEX_DIR)" "$(CLAUDE_DIR)"
