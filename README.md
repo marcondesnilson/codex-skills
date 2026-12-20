@@ -4,13 +4,25 @@ Repositório público de skills reutilizáveis para projetos com Codex e Claude 
 
 ## Skills disponíveis
 
-- global-doc-agent
+- [global-doc-agent](skills/global-doc-agent/SKILL.md) (governança e memória compartilhada)
 - laravel-doc-agent
 - [flutter-doc-agent](skills/flutter-doc-agent/SKILL.md) (Flutter, QA em dispositivos e cache compartilhado entre agentes)
 - frontend-doc-agent
 - frontend-visual-quality (criação, redesign, refinamento e inspeção visual real)
 - qa-projects (QA funcional, visual, UX e regressão com current/isolated)
 - commit-projects
+
+## Memória do projeto
+
+Após sincronizar a pasta completa de `global-doc-agent`, execute na raiz do projeto consumidor:
+
+- Codex — `$global-doc-agent Inicialize a memória do projeto e valide os links.`
+- Claude Code — `/global-doc-agent Inicialize a memória do projeto e valide os links.`
+
+Basta inicializar uma vez por projeto. Ambos leem as mesmas notas em `docs/` ou `documentation/`.
+Para retomar, peça “Continue de onde paramos e confirme o estado no Git”. Mantenha as instruções de uso
+obrigatório abaixo para novas sessões. O [guia de memória](skills/global-doc-agent/references/project-memory.md)
+explica como preservar o índice Obsidian e consultar Graphify opcionalmente, sem instalação automática.
 
 ## Compatibilidade: Codex e Claude Code
 

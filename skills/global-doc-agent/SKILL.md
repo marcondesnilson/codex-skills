@@ -1,6 +1,6 @@
 ---
 name: global-doc-agent
-description: Coordenar governança transversal, documentação, segurança e qualidade incremental em projetos e monorepos. Use quando citada no AGENTS.md ou CLAUDE.md ou ao implementar ou revisar mudanças que exijam consistência entre código, contratos, operação e documentação; consulte especialistas para implementação por stack.
+description: Coordenar governança transversal, documentação, segurança e qualidade incremental em projetos e monorepos. Use para inicializar ou retomar contexto, manter memória Markdown/Obsidian, consultar Graphify opcionalmente, quando citada no AGENTS.md ou CLAUDE.md ou ao implementar ou revisar mudanças que exijam consistência entre código, contratos, operação e documentação; consulte especialistas para implementação por stack.
 ---
 
 # Global: governança transversal
@@ -50,8 +50,10 @@ indispensável; continuar o trabalho independente. Documentação divergente dev
 
 ## Fluxo obrigatório
 
-1. Ler `documentation/index.md` da raiz do workspace, se existir; identificar apenas os projetos afetados;
-   ler `<projeto>/documentation/index.md` e notas relevantes, se existirem. Usar README ou equivalente na ausência.
+1. Identificar os projetos afetados. Em cada escopo, usar a pasta documental indicada pelo projeto ou a já existente
+   (`docs/` ou `documentation/`). Ler índice/MOC, contexto e estado atuais quando disponíveis, depois só as notas
+   relevantes. Sem índice, consultar README e código. Em retomadas, inicialização, análise de impacto ou atualização
+   documental, seguir [Memória do projeto](references/project-memory.md).
 2. Confirmar stack por manifests e estrutura: `artisan` + `composer.json`/dependências para Laravel,
    `pubspec.yaml`/SDK Flutter para Flutter, `package.json`/dependências e fontes para Node, React ou Vue.
    Não inferir pelo nome da pasta nem pela presença isolada de um arquivo.
