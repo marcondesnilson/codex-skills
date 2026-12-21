@@ -239,6 +239,19 @@ credentials, or temporary output merely because validation generated them. A pro
 the affected commit; an unrelated or environmental limitation may be reported when the remaining evidence is proportional
 to the change.
 
+## Shared Graphify documentation
+
+For repositories with code changes and permitted indexing, apply the Graphify preparation from
+`global-doc-agent` after the final code changes and before staging. Include the documentation folder's
+`.gitignore` migration and the shareable `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md`
+and `graphify-out/graph.html` in the same authorized commit, when current, safe to distribute and not
+excluded by project policy. Treat these generated files as documentation, not product source for
+line-count or complexity review. Inspect their contents, size and sensitive paths; do not stage
+Graphify caches, manifests, local visual state or other auxiliary outputs. Never force ignored files
+or remove previously tracked files just to change the Graphify policy. Report legitimate exclusions,
+failed or stale outputs and already tracked auxiliaries as limitations. A shared graph is not
+authorization to publish a private repository.
+
 ## Stage and perform the final review
 
 For an authorized, changed, and unblocked repository:

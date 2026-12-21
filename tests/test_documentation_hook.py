@@ -51,6 +51,8 @@ class DocumentationHookTest(unittest.TestCase):
             rule = self.event(event)["hookSpecificOutput"]["additionalContext"]
             self.assertIn(str(SCRIPT.with_name("prepare_graphify.py")), rule)
             self.assertIn("graph.html", rule)
+            self.assertIn("disponíveis para versionamento", rule)
+            self.assertIn("Não use git add -f", rule)
         self.assertEqual(self.event("Stop"), {})
         self.assertFalse((self.project / "docs").exists())
 

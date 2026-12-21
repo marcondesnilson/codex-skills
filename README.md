@@ -103,9 +103,19 @@ a duplicidade. O comando não altera o Claude Code.
 Com a skill atualizada, o mesmo preparador que gera o grafo também cria
 `graphify-out/graph.html` e `graphify-out/GRAPH_REPORT.md` dentro de `docs/` ou `documentation/`.
 A extração continua local e a visualização usa o Graphify sem nomeação por IA. O HTML é reutilizado
-quando o grafo permanece igual e pode agrupar comunidades em projetos grandes. Os artefatos ficam
-fora do Git. Se a exportação falhar, o agente pode seguir com o JSON e deve informar a possível
-defasagem da visualização.
+quando o grafo permanece igual e pode agrupar comunidades em projetos grandes. Se a exportação
+falhar, o agente pode seguir com o JSON e deve informar a possível defasagem da visualização.
+
+Para compartilhar a memória documental e a visualização entre máquinas e com a equipe, o preparador
+permite versionar três arquivos: `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md` e
+`graphify-out/graph.html`. Na próxima preparação do projeto, migra automaticamente a regra antiga
+`/graphify-out/` do `.gitignore` documental e configura uma lista de exceções para esses três arquivos.
+Caches, manifest, estado visual e outras saídas auxiliares permanecem ignorados. Outras regras do
+projeto são preservadas; o preparador avisa se alguma saída continuar ignorada ou ultrapassar 50 MiB.
+Revise conteúdo, dados sensíveis e tamanho antes de incluir os arquivos no commit. Não force arquivos
+ignorados e não desindexe arquivos já rastreados sem autorização. O preparador não executa git add,
+commit ou push. Depois de clonar ou atualizar o projeto, os três arquivos versionados ficam disponíveis
+sem reconstrução inicial; o próximo preparo valida e recompõe os caches locais conforme necessário.
 
 Para consultar Markdown, abra a pasta documental existente como vault no Obsidian. Não é necessário
 criar outro vault nem alterar AGENTS.md, CLAUDE.md ou configurações Obsidian existentes.

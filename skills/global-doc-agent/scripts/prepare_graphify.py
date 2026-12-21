@@ -1,4 +1,4 @@
-"""Prepare shared Graphify skills and a local code graph. Run with python3 -I."""
+"""Prepare shared Graphify skills and versionable code graph artifacts. Run with python3 -I."""
 import argparse
 import hashlib
 import json
@@ -60,20 +60,61 @@ def register(exe, platform, config):
         print("Skill instalada em", target)
 
 
+SHARED_ARTIFACTS = ("graph.json", "GRAPH_REPORT.md", "graph.html")
+# Keep the directory traversable by Git; ignore its contents except the shared files.
+IGNORE_RULES = (
+    "# codex-skills: Graphify - versionar somente os artefatos compartilhados",
+    "/graphify-out/*",
+    *("!/graphify-out/" + name for name in SHARED_ARTIFACTS),
+)
+
+
+def configure_ignore(ignore):
+    """Migrate the exact legacy rule; preserve other project-specific rules."""
+    if ignore.is_symlink():
+        raise ValueError(f"Destino simbólico preservado: {ignore}")
+    data = ignore.read_bytes() if ignore.exists() else b""
+    # Byte-level editing keeps existing encoding, comments and line endings.
+    newline = b"\r\n" if b"\r\n" in data else b"\n"
+    block = newline.join(rule.encode("ascii") for rule in IGNORE_RULES) + newline
+    migrated = b"".join(line for line in data.splitlines(keepends=True)
+                        if line.rstrip(b"\r\n") != b"/graphify-out/")
+    if block not in migrated:
+        # Prepend defaults so explicit rules later in this file retain precedence.
+        migrated = block + migrated
+    if migrated != data:
+        ignore.write_bytes(migrated)
+
+
+def report_sharing(root, out):
+    """Warn about remaining explicit Git exclusions or large artifacts; never stage."""
+    paths = [out / name for name in SHARED_ARTIFACTS if (out / name).is_file()]
+    if not paths:
+        return
+    for path in paths:
+        if path.stat().st_size > 50 * 1024 * 1024:
+            print("Artefato Graphify grande (>50 MiB); revisar antes de versionar:",
+                  path, file=sys.stderr)
+    try:
+        result = subprocess.run(
+            ["git", "check-ignore", "--no-index", "--",
+             *(str(path.relative_to(root)) for path in paths)],
+            cwd=root, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return
+    if result.returncode == 0:
+        print("Artefatos Graphify ainda ignorados por regras do Git; "
+              "preserve exclusões explícitas e revise a política do projeto:\n" +
+              result.stdout.rstrip(), file=sys.stderr)
+
+
 def extract(exe, root, docs, refresh_visual=False):
     folder = root / docs
     out = folder / "graphify-out"
     if any(p.is_symlink() for p in (folder, out, folder / ".gitignore")):
         raise ValueError("Destino simbólico ignorado")
     folder.mkdir(exist_ok=True)
-    ignore = folder / ".gitignore"
-    with ignore.open("a+", encoding="utf-8") as stream:
-        stream.seek(0)
-        data = stream.read()
-        if "/graphify-out/" not in data.splitlines():
-            if data and not data.endswith("\n"):
-                stream.write("\n")
-            stream.write("/graphify-out/\n")
+    configure_ignore(folder / ".gitignore")
     env = dict(ENV, GRAPHIFY_OUT=str(out))
     run(exe, "extract", ".", "--code-only", "--exclude", f"{docs}/graphify-out/**",
         cwd=root, env=env, timeout=600)
@@ -88,6 +129,8 @@ def extract(exe, root, docs, refresh_visual=False):
             print("A visualização anterior pode estar desatualizada.", file=sys.stderr)
         if refresh_visual:
             raise SystemExit(2)
+    finally:
+        report_sharing(root, out)
 
 
 def nonempty(path):

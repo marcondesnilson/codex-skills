@@ -49,12 +49,26 @@ Verificar exclusões do projeto antes de indexar. Não incluir segredos ou dados
   Se a sessão não redescobrir a skill, usar o CLI impresso diretamente.
 - A extração usa `--code-only`, cache incremental e `GRAPHIFY_BACKEND=none`. Ler Markdown diretamente.
   Para consultas usar o mesmo backend, `GRAPHIFY_NO_AUTO_REFRESH=1` e `GRAPHIFY_OUT` com caminho absoluto
-  para `graphify-out` na pasta escolhida. A entrada local em `.gitignore` não remove arquivos já rastreados.
+  para `graphify-out` na pasta escolhida.
 - Depois da extração, o preparador gera `graphify-out/GRAPH_REPORT.md` e `graphify-out/graph.html`
   com `cluster-only --no-label` sobre uma cópia temporária do grafo. Usa o hash do grafo e evita
   reconstruir a visualização quando a entrada não muda. Para grafos grandes, o Graphify pode
   mostrar comunidades agrupadas ou omitir HTML; se houver falha, conservar o JSON e avisar sobre
   visualização ausente/desatualizada. Sem chamadas a modelos para gerar as visualizações.
+- Versionar por padrão apenas `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md` e
+  `graphify-out/graph.html`, junto com a documentação Markdown, para reutilização pela equipe e
+  em outras máquinas. O preparador migra a antiga regra exata `/graphify-out/` no `.gitignore`
+  documental e mantém ignorado o restante da pasta (cache, manifest, assinaturas locais, temporários
+  e futuras saídas auxiliares). Preservar outras regras do projeto; se um artefato continuar ignorado,
+  informar a restrição. Não forçar a inclusão com `git add -f`. O `.gitignore` não remove arquivos
+  já rastreados; identificar auxiliares rastreados e solicitar decisão antes de desindexá-los.
+- Antes de versionar os três artefatos, conferir tamanho, conteúdo, caminhos, exclusões e política
+  de distribuição do projeto. O preparador alerta para arquivos acima de 50 MiB e exclusões remanescentes.
+  Não incluir dados sensíveis ou artefatos vedados pela política local; não publicar código/grafos
+  internos em repositório público sem autorização. Não executar commit/push pelo preparador.
+- Após um clone ou pull, usar as notas Markdown e o grafo recebido. A ausência de caches e da
+  assinatura local `.visual-state.json` é esperada; o próximo preparo revalida a extração e a
+  visualização na máquina atual. Confirmar que o grafo corresponde ao código antes de confiar nele.
 - Para consulta humana, abrir `docs/` ou `documentation/` como um vault no Obsidian e abrir
   `graphify-out/graph.html` no navegador. A página nativa pode carregar vis-network de uma CDN
   com verificação de integridade; não publicar o grafo interno sem autorização.
