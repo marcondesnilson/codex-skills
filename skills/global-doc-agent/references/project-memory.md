@@ -50,11 +50,19 @@ Verificar exclusões do projeto antes de indexar. Não incluir segredos ou dados
 - A extração usa `--code-only`, cache incremental e `GRAPHIFY_BACKEND=none`. Ler Markdown diretamente.
   Para consultas usar o mesmo backend, `GRAPHIFY_NO_AUTO_REFRESH=1` e `GRAPHIFY_OUT` com caminho absoluto
   para `graphify-out` na pasta escolhida.
-- Depois da extração, o preparador gera `graphify-out/GRAPH_REPORT.md` e `graphify-out/graph.html`
-  com `cluster-only --no-label` sobre uma cópia temporária do grafo. Usa o hash do grafo e evita
-  reconstruir a visualização quando a entrada não muda. Para grafos grandes, o Graphify pode
-  mostrar comunidades agrupadas ou omitir HTML; se houver falha, conservar o JSON e avisar sobre
-  visualização ausente/desatualizada. Sem chamadas a modelos para gerar as visualizações.
+- Depois da extração, o preparador usa `cluster-only --no-viz` sobre uma cópia temporária do
+  grafo para gerar `graphify-out/GRAPH_REPORT.md` com nomes locais de comunidades baseados
+  nos hubs do código. Mantém `GRAPHIFY_BACKEND=none` (sem API e sem invocar outro agente).
+  O exportador próprio produz `graphify-out/graph.html` autossuficiente, com visão por
+  módulos derivados de caminhos, comunidades e símbolos, pesquisa, filtros, paginação,
+  detalhes de arquivos/linhas e relações. Renderiza até 24 itens por página e até 100
+  conexões agregadas mais fortes entre os itens visíveis, mantendo todos os nós e relações
+  no conjunto de dados pesquisável. Os nomes são estruturais, não classificações semânticas
+  confirmadas. O HTML e o relatório usam o grafo reclusterizado em cópia, sem reescrever o
+  `graph.json` original. A assinatura combina o hash do grafo e do exportador; versões
+  antigas são regeneradas mesmo quando o código não muda. Se falhar, preservar as saídas
+  anteriores e avisar sobre a possível defasagem. `GRAPHIFY_VIZ_NODE_LIMIT=0` desativa o HTML;
+  um limite positivo menor que 24 reduz os itens por página.
 - Versionar por padrão apenas `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md` e
   `graphify-out/graph.html`, junto com a documentação Markdown, para reutilização pela equipe e
   em outras máquinas. O preparador migra a antiga regra exata `/graphify-out/` no `.gitignore`
@@ -70,8 +78,8 @@ Verificar exclusões do projeto antes de indexar. Não incluir segredos ou dados
   assinatura local `.visual-state.json` é esperada; o próximo preparo revalida a extração e a
   visualização na máquina atual. Confirmar que o grafo corresponde ao código antes de confiar nele.
 - Para consulta humana, abrir `docs/` ou `documentation/` como um vault no Obsidian e abrir
-  `graphify-out/graph.html` no navegador. A página nativa pode carregar vis-network de uma CDN
-  com verificação de integridade; não publicar o grafo interno sem autorização.
+  `graphify-out/graph.html` no navegador. O HTML contém CSS, JavaScript e os dados do próprio
+  grafo, sem CDN ou acesso de rede. Não publicar o grafo interno sem autorização.
 - Validar relações contra o código e testes. Em erro, integração pendente, bloqueio concorrente ou grafo
   obsoleto, informar a limitação e seguir por pesquisa direta. Não escalar permissões nem ativar APIs pagas.
 

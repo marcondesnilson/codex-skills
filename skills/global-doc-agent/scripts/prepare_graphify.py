@@ -1,6 +1,7 @@
 """Prepare shared Graphify skills and versionable code graph artifacts. Run with python3 -I."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -137,6 +138,16 @@ def nonempty(path):
     return path.is_file() and path.stat().st_size > 0
 
 
+def load_viewer():
+    path = Path(__file__).resolve().with_name("graphify_view") / "render.py"
+    spec = importlib.util.spec_from_file_location("graphify_view", path)
+    if spec is None or spec.loader is None:
+        raise ValueError(f"Exportador Graphify indisponível: {path}")
+    viewer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(viewer)
+    return viewer
+
+
 def render_visual(exe, root, out, env, force=False):
     """Build generated views in staging; never rewrite the extraction graph."""
     graph = out / "graph.json"
@@ -147,7 +158,9 @@ def render_visual(exe, root, out, env, force=False):
         if path.is_symlink():
             raise ValueError(f"Destino simbólico preservado: {path}")
     signature = hashlib.sha256(graph.read_bytes()).hexdigest()
-    key = {"schema": 1, "graph_sha256": signature,
+    viewer = load_viewer()
+    key = {"schema": 2, "graph_sha256": signature,
+           "viewer_sha256": viewer.bundle_hash(),
            "node_limit": env.get("GRAPHIFY_VIZ_NODE_LIMIT", "")}
     try:
         previous = json.loads(state.read_text(encoding="utf-8"))
@@ -161,23 +174,32 @@ def render_visual(exe, root, out, env, force=False):
         return
 
     state.unlink(missing_ok=True)
+    try:
+        limit = int(env.get("GRAPHIFY_VIZ_NODE_LIMIT", "24"))
+    except ValueError:
+        limit = 24
+    if limit <= 0:
+        raise ValueError("GRAPHIFY_VIZ_NODE_LIMIT desabilita a visualização")
     with tempfile.TemporaryDirectory(prefix=".visual-", dir=out) as tmp:
         stage = Path(tmp)
         staged_graph = stage / "graph.json"
         shutil.copyfile(graph, staged_graph)
-        run(exe, "cluster-only", ".", "--no-label", "--graph", str(staged_graph),
+        # Native report uses local hub labels; no model/API is configured.
+        # Our offline viewer progressively renders details rather than dropping
+        # all members when the graph exceeds the native HTML node limit.
+        run(exe, "cluster-only", ".", "--no-viz", "--graph", str(staged_graph),
             cwd=root, env=dict(env, GRAPHIFY_OUT=str(stage), GRAPHIFY_BACKEND="none"),
             timeout=600)
         staged_report = stage / report.name
         staged_html = stage / html.name
         if not nonempty(staged_report):
             raise ValueError("Graphify não gerou GRAPH_REPORT.md")
+        viewer.render(staged_graph, stage / ".graphify_labels.json", staged_html,
+                      root, page_size=min(24, limit))
+        if not nonempty(staged_html):
+            raise ValueError("Exportador não gerou graph.html")
         os.replace(staged_report, report)
         print("Relatório local:", report)
-        if not nonempty(staged_html):
-            # Graphify can intentionally omit HTML for a graph without a useful view.
-            # Preserve the previous HTML, but do not record it as current.
-            raise ValueError("Graphify não gerou graph.html (verifique o limite visual e a saída acima)")
         os.replace(staged_html, html)
         staged_state = stage / state.name
         staged_state.write_text(json.dumps({"key": key, "html": True}) + "\n", encoding="utf-8")

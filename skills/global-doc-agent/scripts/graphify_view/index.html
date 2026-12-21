@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa do código | Graphify</title>
+<style>/* VIEWER_STYLE */</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>Mapa do código</h1>
+    <p>Graphify · relações extraídas do código</p>
+  </div>
+  <div class="top-actions">
+    <a href="GRAPH_REPORT.md">Relatório Markdown ↗</a>
+    <label class="theme">Tema <select id="theme" aria-label="Tema"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+  </div>
+</header>
+<main>
+  <section id="stats" class="stats" aria-label="Estatísticas"></section>
+  <section class="filters card" aria-label="Filtros">
+    <label class="search">Pesquisar <input type="search" id="search" placeholder="Símbolo, caminho ou comunidade"></label>
+    <label>Módulo <select id="module"><option value="">Todos os módulos</option></select></label>
+    <label>Tipo <select id="kind"><option value="">Todos os tipos</option></select></label>
+    <button id="reset" class="subtle" type="button">Limpar filtros</button>
+  </section>
+  <div class="workspace">
+    <section class="card map-card" aria-labelledby="map-title">
+      <div class="section-head">
+        <div><h2 id="map-title">Rede do projeto</h2><p id="scope" aria-live="polite"></p></div>
+        <div class="tabs" role="group" aria-label="Nível de visualização">
+          <button type="button" data-mode="modules">Módulos</button>
+          <button type="button" data-mode="communities">Comunidades</button>
+          <button type="button" data-mode="symbols">Símbolos</button>
+        </div>
+      </div>
+      <div class="map-shell" id="map-shell">
+        <svg id="map" role="group" aria-label="Mapa de relações entre os itens da página"></svg>
+      </div>
+      <p id="map-note" class="note" aria-live="polite"></p>
+      <nav class="pagination" aria-label="Páginas do mapa">
+        <button id="prev" type="button">Anterior</button><span id="page-label"></span><button id="next" type="button">Próxima</button>
+      </nav>
+      <div class="list-heading"><h3 id="list-title">Itens no mapa</h3><span>Selecione para inspecionar</span></div>
+      <div id="items" class="item-grid"></div>
+    </section>
+    <aside class="card inspector" aria-labelledby="detail-title">
+      <div class="section-head"><h2 id="detail-title">Detalhes</h2><button class="subtle" id="clear-detail" type="button">Fechar</button></div>
+      <div id="detail" aria-live="polite"></div>
+    </aside>
+  </div>
+</main>
+<footer>Visualização local · sem chamadas externas. Os agrupamentos por caminho e as comunidades são derivados do grafo; valide relações contra o código.</footer>
+<script id="graph-data" type="application/json"><!-- GRAPH_DATA --></script>
+<script>/* MAP_SCRIPT */</script>
+<script>/* VIEWER_SCRIPT */</script>
+</body>
+</html>

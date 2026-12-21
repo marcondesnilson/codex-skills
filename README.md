@@ -102,9 +102,15 @@ a duplicidade. O comando não altera o Claude Code.
 
 Com a skill atualizada, o mesmo preparador que gera o grafo também cria
 `graphify-out/graph.html` e `graphify-out/GRAPH_REPORT.md` dentro de `docs/` ou `documentation/`.
-A extração continua local e a visualização usa o Graphify sem nomeação por IA. O HTML é reutilizado
-quando o grafo permanece igual e pode agrupar comunidades em projetos grandes. Se a exportação
-falhar, o agente pode seguir com o JSON e deve informar a possível defasagem da visualização.
+A extração continua local. O relatório Graphify usa os nomes dos hubs reais do código, sem IA
+ou chamadas pagas. O novo HTML autossuficiente permite navegar por módulos (caminhos relativos),
+comunidades e símbolos, pesquisar arquivos e nomes, filtrar tipos, inspecionar relações e linhas
+de origem, e alternar o tema. Para grafos grandes, o mapa mostra até 24 itens por página e até
+100 conexões agregadas mais fortes entre os itens visíveis; todos os nós e relações continuam
+consultáveis por pesquisa e detalhes. Os nomes são estruturais, não classificações semânticas
+confirmadas. O HTML é reutilizado somente se o grafo e o exportador permanecerem iguais.
+Se a exportação falhar, o agente pode seguir com o JSON e deve informar a possível defasagem
+da visualização. Não é necessário instalar biblioteca de frontend nem acessar a internet.
 
 Para compartilhar a memória documental e a visualização entre máquinas e com a equipe, o preparador
 permite versionar três arquivos: `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md` e
@@ -119,8 +125,9 @@ sem reconstrução inicial; o próximo preparo valida e recompõe os caches loca
 
 Para consultar Markdown, abra a pasta documental existente como vault no Obsidian. Não é necessário
 criar outro vault nem alterar AGENTS.md, CLAUDE.md ou configurações Obsidian existentes.
-Para ver dependências, abra `graphify-out/graph.html` num navegador. A página nativa pode carregar
-a biblioteca vis-network de uma CDN com verificação de integridade; não publique arquivos internos.
+Para ver dependências, abra `graphify-out/graph.html` num navegador. O arquivo contém os dados
+e a interface, sem CDN. Não publique arquivos internos. `GRAPHIFY_VIZ_NODE_LIMIT=0` mantém a
+visualização desabilitada; um valor positivo menor que 24 reduz o tamanho de cada página.
 
 Para preparar a visualização imediatamente, na raiz deste repositório execute:
 
@@ -130,7 +137,9 @@ make docs-visual PROJECT="/caminho/do/projeto"
 
 O comando usa `documentation/` se existir, ou `docs/`; use `DOCS_DIR=docs` ou
 `DOCS_DIR=documentation` para escolher explicitamente. Ele força a exportação visual e retorna
-erro se o HTML não for gerado, preservando o grafo. `make self-test` inclui os testes da exportação.
+erro se o HTML não for gerado, preservando o grafo. `make self-test` inclui os testes da exportação
+e, quando Node.js está instalado, um teste de contrato das interações JavaScript sem dependências
+adicionais. O uso normal do HTML não exige Node.js.
 
 ### Verificar SonarQube por projeto
 
