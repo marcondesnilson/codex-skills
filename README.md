@@ -122,8 +122,37 @@ O comando usa `documentation/` se existir, ou `docs/`; use `DOCS_DIR=docs` ou
 `DOCS_DIR=documentation` para escolher explicitamente. Ele força a exportação visual e retorna
 erro se o HTML não for gerado, preservando o grafo. `make self-test` inclui os testes da exportação.
 
+### Verificar SonarQube por projeto
+
+Use o comando dentro do projeto somente quando desejar consultar o SonarQube configurado.
+
+- Codex — `$sonar-projects`
+- Claude Code — `/sonar-projects`
+
+É possível indicar um caminho de projeto, `--branch <nome>` ou `--pr <id>` na solicitação.
+A skill detecta a configuração real, reutiliza o MCP e a autenticação existente, consulta a análise
+remota, Quality Gate, condições, issues, hotspots, cobertura e duplicação. Se a referência atual não
+tiver análise, isso será informado. Por padrão é uma consulta somente leitura. Uma nova análise
+pode ser pedida explicitamente com `--scan`; isso usa a integração existente quando disponível.
+
+Também é possível executar pela raiz deste repositório, usando o agente instalado no terminal:
+
+```sh
+make sonar PROJECT="/caminho/do/projeto"
+make sonar-codex PROJECT="/caminho/do/projeto" SONAR_BRANCH=develop
+make sonar-claude PROJECT="/caminho/do/projeto" SONAR_PR=123
+```
+
+`make sonar` usa Codex por padrão; `SONAR_AGENT=claude` seleciona Claude Code.
+O comando inicia uma sessão de agente, com o consumo normal de sua assinatura/API, sem copiar chaves,
+sem ativar permissões extras e sem executar scanner. A disponibilidade do MCP e as autorizações existentes
+dependem do agente. Se uma consulta exigir interação, use a skill na sessão interativa.
+O exit code é o da execução do agente, e o Quality Gate é apresentado no relatório. Não é uma etapa
+de CI que bloqueia merges.
+
 ## Skills disponíveis
 
+- [sonar-projects](skills/sonar-projects/SKILL.md) (consulta SonarQube sob demanda)
 - [global-doc-agent](skills/global-doc-agent/SKILL.md) (governança e memória compartilhada)
 - laravel-doc-agent
 - [flutter-doc-agent](skills/flutter-doc-agent/SKILL.md) (Flutter, QA em dispositivos e cache compartilhado entre agentes)

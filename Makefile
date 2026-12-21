@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: docs-visual rtk-status rtk-remove rtk-install rtk-stats self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
+.PHONY: sonar sonar-codex sonar-claude docs-visual rtk-status rtk-remove rtk-install rtk-stats self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
 
 REPO ?= https://github.com/marcondesnilson/codex-skills.git
 REF ?= main
@@ -8,8 +8,13 @@ CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/sk
 
 PROJECT ?= $(CURDIR)
 DOCS_DIR ?=
+SONAR_AGENT ?= codex
+SONAR_BRANCH ?=
+SONAR_PR ?=
 
 help:
+	@echo 'make sonar PROJECT=/caminho/do/projeto [SONAR_AGENT=codex|claude]  Consulta SonarQube'
+	@echo 'make sonar-codex / sonar-claude PROJECT=/caminho/do/projeto        Consulta pelo agente escolhido'
 	@echo 'make docs-visual PROJECT=/caminho/do/projeto  Atualiza o grafo e a visualização'
 	@echo 'make rtk-status     Verifica instalação e hooks do RTK'
 	@echo 'make rtk-stats      Exibe economia estimada do RTK'
@@ -44,10 +49,14 @@ rtk-stats:
 docs-visual:
 	@cd "$(PROJECT)" && python3 -I "$(CURDIR)/skills/global-doc-agent/scripts/prepare_graphify.py" $(if $(DOCS_DIR),--docs "$(DOCS_DIR)") --refresh-visual
 
+sonar sonar-codex sonar-claude:
+	@python3 -I scripts/check-sonar.py --agent "$(if $(filter sonar-codex,$@),codex,$(if $(filter sonar-claude,$@),claude,$(SONAR_AGENT)))" --project "$(PROJECT)" $(if $(SONAR_BRANCH),--branch "$(SONAR_BRANCH)") $(if $(SONAR_PR),--pr "$(SONAR_PR)")
+
 self-test:
 	@python3 -I tests/test_documentation_hook.py
 	@python3 -I tests/test_rtk.py
 	@python3 -I tests/test_graphify_visual.py
+	@python3 -I tests/test_sonar_command.py
 
 doctor: hooks-status rtk-status
 	@python3 scripts/skills-doctor.py "$(PROJECT)" "$(CODEX_DIR)" "$(CLAUDE_DIR)"
