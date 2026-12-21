@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
+.PHONY: rtk-status rtk-remove rtk-install rtk-stats self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
 
 REPO ?= https://github.com/marcondesnilson/codex-skills.git
 REF ?= main
@@ -9,6 +9,10 @@ CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/sk
 PROJECT ?= $(CURDIR)
 
 help:
+	@echo 'make rtk-status     Verifica instalação e hooks do RTK'
+	@echo 'make rtk-stats      Exibe economia estimada do RTK'
+	@echo 'make rtk-install    Registra hooks RTK nos dois agentes'
+	@echo 'make rtk-remove     Retira nossos hooks RTK'
 	@echo 'make self-test      Testa a governança documental em ambiente temporário'
 	@echo 'make hooks-status   Verifica o registro dos hooks de documentação'
 	@echo 'make hooks-install  Registra hooks das skills já sincronizadas'
@@ -28,10 +32,18 @@ hooks-install hooks-remove hooks-status:
 	@python3 -I scripts/manage-hooks.py $(@:hooks-%=%) codex "$(CODEX_DIR)"
 	@python3 -I scripts/manage-hooks.py $(@:hooks-%=%) claude "$(CLAUDE_DIR)"
 
+rtk-install rtk-remove rtk-status:
+	@python3 -I scripts/manage-rtk.py $(@:rtk-%=%) codex "$(CODEX_DIR)"
+	@python3 -I scripts/manage-rtk.py $(@:rtk-%=%) claude "$(CLAUDE_DIR)"
+
+rtk-stats:
+	@python3 -I scripts/manage-rtk.py stats
+
 self-test:
 	@python3 -I tests/test_documentation_hook.py
+	@python3 -I tests/test_rtk.py
 
-doctor: hooks-status
+doctor: hooks-status rtk-status
 	@python3 scripts/skills-doctor.py "$(PROJECT)" "$(CODEX_DIR)" "$(CLAUDE_DIR)"
 
 update update-codex update-claude:
@@ -45,6 +57,7 @@ update update-codex update-claude:
 		case "$$agent" in codex) dest="$(CODEX_DIR)";; claude) dest="$(CLAUDE_DIR)";; esac; \
 		printf 'Atualizando %s\n' "$$dest"; \
 		python3 scripts/sync-skills.py --source "$$tmp/source" --destination "$$dest" --apply && \
-		python3 -I scripts/manage-hooks.py install "$$agent" "$$dest" || status=$$?; \
+		python3 -I scripts/manage-hooks.py install "$$agent" "$$dest" && \
+		python3 -I scripts/manage-rtk.py install "$$agent" "$$dest" || status=$$?; \
 	done; \
 	exit "$$status"

@@ -22,7 +22,10 @@ RULE = (
     "Substitua docs por documentation se essa for a pasta do projeto. O preparador instala "
     "Graphify ausente e atualiza o grafo local sem API paga. Confirme graphify-out/graph.json "
     "na pasta escolhida. Se a execução falhar ou for vedada, informe o motivo concreto e "
-    "continue com busca direta; não presuma que o grafo existe."
+    "continue com busca direta; não presuma que o grafo existe. "
+    "Se RTK estiver ativo, use saída integral para evidências críticas, diffs de revisão, "
+    "resultados estruturados e diagnóstico de falhas. Use rtk bypass quando necessário; "
+    "o caminho do binário pode ser ~/.local/bin/rtk."
 )
 
 

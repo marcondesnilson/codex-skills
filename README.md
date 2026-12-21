@@ -17,6 +17,36 @@ o checkout local. O comando conjunto usa a mesma revisão para os dois agentes. 
 preserva o arquivo local, tenta os demais destinos e retorna erro. Para personalizar os caminhos,
 use por exemplo `make update-codex CODEX_DIR="$HOME/.codex/skills"`. Execute `make` para ver a ajuda.
 
+### RTK para reduzir a saída de comandos
+
+`make update`, `make update-codex` e `make update-claude` também preparam o RTK e registram
+um hook PreToolUse global para o destino atualizado. A primeira instalação exige acesso ao GitHub:
+baixa a edição OSS v1.4.0 para Linux/macOS x86-64 ou ARM64, confere o SHA-256 fixado e instala
+em `~/.local/bin/rtk`, sem sudo. Se já existir um RTK compatível, reutiliza-o. Não atualiza
+o binário existente automaticamente, não ativa telemetria, proxy, pipelines ou APIs pagas.
+Instalações externas conservam suas configurações. Em falha de download, as skills e os hooks
+documentais já sincronizados permanecem instalados e o update informa o erro.
+
+Para não alterar AGENTS.md/CLAUDE.md, não executamos `rtk init`; usamos o adaptador
+`global-doc-agent/scripts/rtk_hook.py` com o hook nativo. Ele preserva a entrada original
+quando há falha, comandos compostos, formatos de máquina, leitura direta de código ou diff completo.
+O RTK pode mostrar um lembrete de hook ausente por não reconhecer o adaptador; confira pelo
+`make rtk-status`. O comando de saída integral é `rtk bypass <comando>` (use o caminho absoluto
+se o binário estiver fora do PATH). Em QA crítico, use a saída integral. Hooks RTK nativos já
+configurados pelo usuário são preservados e não recebem um segundo registro equivalente.
+
+| Comando | Função |
+| --- | --- |
+| `make rtk-status` | Verifica versão e registros |
+| `make rtk-stats` | Mostra a economia estimada |
+| `make rtk-install` | Instala/registra RTK nos dois destinos sincronizados |
+| `make rtk-remove` | Remove apenas os registros próprios, preserva binário e histórico |
+| `make self-test` | Testa documentação e regras RTK sem rede |
+
+Depois da atualização, reinicie os agentes e revise o novo PreToolUse em `/hooks` no Codex.
+Os hooks existentes, arquivos de instruções de projetos e o Graphify são preservados.
+Os números de `rtk gain` estimam economia da saída de comandos, não o consumo total da sessão.
+
 ### Hooks globais de documentação
 
 Após atualizar este checkout, `make update` sincroniza as skills e registra os hooks de cada agente
