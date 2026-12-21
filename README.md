@@ -93,6 +93,30 @@ indicado em `~/.local/state/codex-skills/backups/`. Revise diferenças antes de 
 Para restaurar uma pasta, mova-a de volta ao caminho original se estiver livre. Isso pode reintroduzir
 a duplicidade. O comando não altera o Claude Code.
 
+### Visualização da documentação
+
+Com a skill atualizada, o mesmo preparador que gera o grafo também cria
+`graphify-out/graph.html` e `graphify-out/GRAPH_REPORT.md` dentro de `docs/` ou `documentation/`.
+A extração continua local e a visualização usa o Graphify sem nomeação por IA. O HTML é reutilizado
+quando o grafo permanece igual e pode agrupar comunidades em projetos grandes. Os artefatos ficam
+fora do Git. Se a exportação falhar, o agente pode seguir com o JSON e deve informar a possível
+defasagem da visualização.
+
+Para consultar Markdown, abra a pasta documental existente como vault no Obsidian. Não é necessário
+criar outro vault nem alterar AGENTS.md, CLAUDE.md ou configurações Obsidian existentes.
+Para ver dependências, abra `graphify-out/graph.html` num navegador. A página nativa pode carregar
+a biblioteca vis-network de uma CDN com verificação de integridade; não publique arquivos internos.
+
+Para preparar a visualização imediatamente, na raiz deste repositório execute:
+
+```sh
+make docs-visual PROJECT="/caminho/do/projeto"
+```
+
+O comando usa `documentation/` se existir, ou `docs/`; use `DOCS_DIR=docs` ou
+`DOCS_DIR=documentation` para escolher explicitamente. Ele força a exportação visual e retorna
+erro se o HTML não for gerado, preservando o grafo. `make self-test` inclui os testes da exportação.
+
 ## Skills disponíveis
 
 - [global-doc-agent](skills/global-doc-agent/SKILL.md) (governança e memória compartilhada)

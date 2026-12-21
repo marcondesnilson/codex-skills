@@ -50,6 +50,14 @@ Verificar exclusões do projeto antes de indexar. Não incluir segredos ou dados
 - A extração usa `--code-only`, cache incremental e `GRAPHIFY_BACKEND=none`. Ler Markdown diretamente.
   Para consultas usar o mesmo backend, `GRAPHIFY_NO_AUTO_REFRESH=1` e `GRAPHIFY_OUT` com caminho absoluto
   para `graphify-out` na pasta escolhida. A entrada local em `.gitignore` não remove arquivos já rastreados.
+- Depois da extração, o preparador gera `graphify-out/GRAPH_REPORT.md` e `graphify-out/graph.html`
+  com `cluster-only --no-label` sobre uma cópia temporária do grafo. Usa o hash do grafo e evita
+  reconstruir a visualização quando a entrada não muda. Para grafos grandes, o Graphify pode
+  mostrar comunidades agrupadas ou omitir HTML; se houver falha, conservar o JSON e avisar sobre
+  visualização ausente/desatualizada. Sem chamadas a modelos para gerar as visualizações.
+- Para consulta humana, abrir `docs/` ou `documentation/` como um vault no Obsidian e abrir
+  `graphify-out/graph.html` no navegador. A página nativa pode carregar vis-network de uma CDN
+  com verificação de integridade; não publicar o grafo interno sem autorização.
 - Validar relações contra o código e testes. Em erro, integração pendente, bloqueio concorrente ou grafo
   obsoleto, informar a limitação e seguir por pesquisa direta. Não escalar permissões nem ativar APIs pagas.
 

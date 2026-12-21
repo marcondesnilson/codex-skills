@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: rtk-status rtk-remove rtk-install rtk-stats self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
+.PHONY: docs-visual rtk-status rtk-remove rtk-install rtk-stats self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
 
 REPO ?= https://github.com/marcondesnilson/codex-skills.git
 REF ?= main
@@ -7,8 +7,10 @@ CODEX_DIR ?= $(HOME)/.agents/skills
 CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/skills
 
 PROJECT ?= $(CURDIR)
+DOCS_DIR ?=
 
 help:
+	@echo 'make docs-visual PROJECT=/caminho/do/projeto  Atualiza o grafo e a visualização'
 	@echo 'make rtk-status     Verifica instalação e hooks do RTK'
 	@echo 'make rtk-stats      Exibe economia estimada do RTK'
 	@echo 'make rtk-install    Registra hooks RTK nos dois agentes'
@@ -39,9 +41,13 @@ rtk-install rtk-remove rtk-status:
 rtk-stats:
 	@python3 -I scripts/manage-rtk.py stats
 
+docs-visual:
+	@cd "$(PROJECT)" && python3 -I "$(CURDIR)/skills/global-doc-agent/scripts/prepare_graphify.py" $(if $(DOCS_DIR),--docs "$(DOCS_DIR)") --refresh-visual
+
 self-test:
 	@python3 -I tests/test_documentation_hook.py
 	@python3 -I tests/test_rtk.py
+	@python3 -I tests/test_graphify_visual.py
 
 doctor: hooks-status rtk-status
 	@python3 scripts/skills-doctor.py "$(PROJECT)" "$(CODEX_DIR)" "$(CLAUDE_DIR)"

@@ -1,5 +1,7 @@
 """Prepare shared Graphify skills and a local code graph. Run with python3 -I."""
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -58,7 +60,7 @@ def register(exe, platform, config):
         print("Skill instalada em", target)
 
 
-def extract(exe, root, docs):
+def extract(exe, root, docs, refresh_visual=False):
     folder = root / docs
     out = folder / "graphify-out"
     if any(p.is_symlink() for p in (folder, out, folder / ".gitignore")):
@@ -78,11 +80,72 @@ def extract(exe, root, docs):
     if not (out / "graph.json").is_file():
         raise FileNotFoundError(out / "graph.json")
     print("Grafo local:", out / "graph.json")
+    try:
+        render_visual(exe, root, out, env, force=refresh_visual)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print("Visualização pendente; grafo JSON preservado:", exc, file=sys.stderr)
+        if (out / "graph.html").exists():
+            print("A visualização anterior pode estar desatualizada.", file=sys.stderr)
+        if refresh_visual:
+            raise SystemExit(2)
+
+
+def nonempty(path):
+    return path.is_file() and path.stat().st_size > 0
+
+
+def render_visual(exe, root, out, env, force=False):
+    """Build generated views in staging; never rewrite the extraction graph."""
+    graph = out / "graph.json"
+    report = out / "GRAPH_REPORT.md"
+    html = out / "graph.html"
+    state = out / ".visual-state.json"
+    for path in (graph, report, html, state):
+        if path.is_symlink():
+            raise ValueError(f"Destino simbólico preservado: {path}")
+    signature = hashlib.sha256(graph.read_bytes()).hexdigest()
+    key = {"schema": 1, "graph_sha256": signature,
+           "node_limit": env.get("GRAPHIFY_VIZ_NODE_LIMIT", "")}
+    try:
+        previous = json.loads(state.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        previous = {}
+    if not isinstance(previous, dict):
+        previous = {}
+    if (not force and previous.get("key") == key and nonempty(report)
+            and previous.get("html") is True and nonempty(html)):
+        print("Visualização já atualizada:", html)
+        return
+
+    state.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".visual-", dir=out) as tmp:
+        stage = Path(tmp)
+        staged_graph = stage / "graph.json"
+        shutil.copyfile(graph, staged_graph)
+        run(exe, "cluster-only", ".", "--no-label", "--graph", str(staged_graph),
+            cwd=root, env=dict(env, GRAPHIFY_OUT=str(stage), GRAPHIFY_BACKEND="none"),
+            timeout=600)
+        staged_report = stage / report.name
+        staged_html = stage / html.name
+        if not nonempty(staged_report):
+            raise ValueError("Graphify não gerou GRAPH_REPORT.md")
+        os.replace(staged_report, report)
+        print("Relatório local:", report)
+        if not nonempty(staged_html):
+            # Graphify can intentionally omit HTML for a graph without a useful view.
+            # Preserve the previous HTML, but do not record it as current.
+            raise ValueError("Graphify não gerou graph.html (verifique o limite visual e a saída acima)")
+        os.replace(staged_html, html)
+        staged_state = stage / state.name
+        staged_state.write_text(json.dumps({"key": key, "html": True}) + "\n", encoding="utf-8")
+        os.replace(staged_state, state)
+        print("Visualização local:", html)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--docs", choices=["docs", "documentation"])
+    parser.add_argument("--refresh-visual", action="store_true", help="Regenerate HTML even if the graph is unchanged")
     args = parser.parse_args()
     root = Path.cwd().resolve()
     if root in (HOME, Path(root.anchor)):
@@ -104,7 +167,7 @@ def main():
             register(exe, platform, Path(os.environ.get(key) or HOME / ("." + platform)))
         except errors as exc:
             print("Integração pendente:", platform, exc, file=sys.stderr)
-    extract(exe, root, docs)
+    extract(exe, root, docs, refresh_visual=args.refresh_visual)
 
 
 if __name__ == "__main__":
