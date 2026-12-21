@@ -1,4 +1,5 @@
 """Exercise the hook in disposable Git repositories, without agent credentials."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -35,10 +36,21 @@ class DocumentationHookTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 
+    def visual(self, folder="documentation"):
+        prefix = f"{folder}/graphify-out"
+        graph = '{"nodes": [], "edges": []}'
+        self.write(f"{prefix}/graph.json", graph)
+        self.write(f"{prefix}/GRAPH_REPORT.md", "# Report")
+        self.write(f"{prefix}/graph.html", "<html>graph</html>")
+        self.write(f"{prefix}/.visual-state.json", json.dumps({
+            "key": {"graph_sha256": hashlib.sha256(graph.encode()).hexdigest()}, "html": True
+        }))
+
     def test_instruction_has_real_preparer_path(self):
         for event in ("SessionStart", "UserPromptSubmit"):
             rule = self.event(event)["hookSpecificOutput"]["additionalContext"]
             self.assertIn(str(SCRIPT.with_name("prepare_graphify.py")), rule)
+            self.assertIn("graph.html", rule)
         self.assertEqual(self.event("Stop"), {})
         self.assertFalse((self.project / "docs").exists())
 
@@ -56,7 +68,59 @@ class DocumentationHookTest(unittest.TestCase):
         self.event("UserPromptSubmit")
         self.write("app.py", "print('hello')")
         self.write("documentation/index.md", "# Index")
-        self.write("documentation/graphify-out/graph.json", '{"nodes": [], "edges": []}')
+        self.visual()
+        self.assertEqual(self.event("Stop"), {})
+
+    def test_existing_graph_without_html_requires_agent_action(self):
+        self.write("docs/index.md", "# Index")
+        self.write("docs/graphify-out/graph.json", '{"nodes": [], "edges": []}')
+        self.event("UserPromptSubmit")
+        self.write("app.py", "print('new')")
+        review = self.event("Stop")
+        self.assertEqual(review["decision"], "block")
+        self.assertIn("graph.html", review["reason"])
+        self.assertIn("Não solicite ao usuário", review["reason"])
+
+    def test_stale_visual_requires_review(self):
+        self.write("documentation/index.md", "# Index")
+        self.visual()
+        self.event("UserPromptSubmit")
+        self.write("app.py", "print('new')")
+        self.write("documentation/graphify-out/graph.json", '{"nodes": [{"id": "new"}]}')
+        self.assertIn("sem confirmação", self.event("Stop")["reason"])
+
+    def test_unchanged_graph_requires_preparation(self):
+        self.write("documentation/index.md", "# Index")
+        self.visual()
+        self.event("UserPromptSubmit")
+        self.write("app.py", "print('new')")
+        self.assertIn("não foi atualizado", self.event("Stop")["reason"])
+
+    def test_same_graph_content_reprocessed_can_reuse_html(self):
+        self.write("documentation/index.md", "# Index")
+        self.visual()
+        path = self.project / "documentation/graphify-out/graph.json"
+        old = path.stat().st_mtime_ns
+        self.event("UserPromptSubmit")
+        self.write("app.py", "print('new')")
+        os.utime(path, ns=(old + 1000000000, old + 1000000000))
+        self.assertEqual(self.event("Stop"), {})
+
+    def test_graph_generated_before_final_code_edit(self):
+        self.write("docs/index.md", "# Index")
+        self.event("UserPromptSubmit")
+        self.visual("docs")
+        graph = self.project / "docs/graphify-out/graph.json"
+        self.write("app.py", "print('new')")
+        app = self.project / "app.py"
+        latest = graph.stat().st_mtime_ns + 1000000000
+        os.utime(app, ns=(latest, latest))
+        self.assertIn("anterior à última alteração", self.event("Stop")["reason"])
+
+    def test_only_documentation_edit_does_not_force_graph(self):
+        self.event("UserPromptSubmit")
+        self.write("docs/index.md", "# Index")
+        self.write("docs/.gitignore", "/graphify-out/")
         self.assertEqual(self.event("Stop"), {})
 
     def test_missing_both_reported_together(self):

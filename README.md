@@ -63,14 +63,19 @@ Reabra os agentes e revise os registros no Codex com `/hooks`. A confiança depe
 
 SessionStart e UserPromptSubmit orientam o agente a aplicar global-doc-agent sem editar AGENTS.md ou CLAUDE.md.
 Os dois eventos iniciais também fornecem o caminho absoluto de `prepare_graphify.py` para o agente executar
-na raiz do projeto afetado, com escrita e indexação permitidas. O comando prepara o Graphify ausente e
-gera ou atualiza o grafo. O executável pode estar em um ambiente isolado fora do PATH.
-Stop pede uma revisão uma vez se detectar mudança no estado de arquivos não documentais no Git e faltar
-Markdown não vazio ou `graphify-out/graph.json` não vazio em docs/ ou documentation/ na raiz.
-Uma falha de instalação ou restrição de indexação deve ser informada, sem bloquear indefinidamente o trabalho.
-A presença do arquivo não comprova a atualidade do grafo. Execute `make self-test` para reproduzir
-a verificação em repositórios Git temporários, inclusive o caso com documentação e sem grafo. A verificação compara metadados do diretório de trabalho
-e salva apenas um resumo em ~/.cache/codex-skills/doc-hooks. Pode detectar edições simultâneas ou deixar passar
+na raiz do projeto afetado, com escrita e indexação permitidas. O próprio agente executa o preparador
+durante a tarefa; o usuário não precisa chamar make, mencionar documentação ou solicitar o grafo.
+O comando prepara Graphify ausente, gera ou atualiza o grafo, o relatório e o HTML.
+O executável pode estar em um ambiente isolado fora do PATH.
+Stop pede uma revisão uma vez quando detectar mudanças não documentais no Git e faltar Markdown,
+`graph.json`, `GRAPH_REPORT.md`, `graph.html` ou a assinatura local da visualização atual.
+Também verifica se o grafo foi reprocessado na tarefa e se é posterior às últimas modificações
+detectadas. A revisão pede que o próprio agente execute a correção. Falhas ou restrições legítimas
+devem ser informadas, sem bloquear indefinidamente o trabalho.
+Execute `make self-test` para reproduzir os casos em repositórios temporários.
+A verificação usa hash do grafo, metadados do diretório de trabalho e horários de arquivos, salvando
+apenas um resumo em ~/.cache/codex-skills/doc-hooks. Essas verificações não comprovam a exatidão
+semântica do grafo ou da documentação. Pode detectar edições simultâneas ou deixar passar
 mudanças já commitadas. Sem Git, em timeout ou sem estado inicial, só as orientações se aplicam.
 O agente escreve as notas quando permitido. Os hooks não criam arquivos no projeto nem garantem a atualidade do texto.
 

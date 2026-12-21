@@ -20,8 +20,10 @@ RULE = (
     "execute o preparador na raiz de cada projeto afetado, antes da implementação quando útil "
     "e após a última alteração de código: " + PREPARE + " --docs docs. "
     "Substitua docs por documentation se essa for a pasta do projeto. O preparador instala "
-    "Graphify ausente e atualiza o grafo local sem API paga. Confirme graphify-out/graph.json "
-    "na pasta escolhida. Se a execução falhar ou for vedada, informe o motivo concreto e "
+    "Graphify ausente e atualiza o grafo local sem API paga. Ele também gera o relatório "
+    "GRAPH_REPORT.md e a visualização graph.html em graphify-out. Execute você mesmo durante "
+    "a tarefa, sem transferir o comando ou make ao usuário. Confirme graph.json, GRAPH_REPORT.md "
+    "e graph.html atualizados na mesma pasta documental. Se a execução falhar ou for vedada, informe o motivo concreto e "
     "continue com busca direta; não presuma que o grafo existe. "
     "Se RTK estiver ativo, use saída integral para evidências críticas, diffs de revisão, "
     "resultados estruturados e diagnóstico de falhas. Use rtk bypass quando necessário; "
@@ -38,18 +40,64 @@ def git(cwd, *args):
 def snapshot(root):
     raw = git(root, "status", "--porcelain=v1", "--no-renames", "-z", "-uall")
     items = []
+    latest = 0
     for entry in raw.split(b"\0"):
         if not entry:
             continue
         path = root / os.fsdecode(entry[3:])
-        if path.suffix.lower() in {".md", ".mdx", ".rst", ".txt"}:
+        if (path.suffix.lower() in {".md", ".mdx", ".rst", ".txt"}
+                or path.relative_to(root).parts[0] in {"docs", "documentation"}):
             continue
         try:
             stat = path.lstat()
             items.append((entry, stat.st_mtime_ns, stat.st_size))
+            latest = max(latest, stat.st_mtime_ns)
         except FileNotFoundError:
             items.append((entry, None))
-    return hashlib.sha256(repr(items).encode()).hexdigest()
+    return hashlib.sha256(repr(items).encode()).hexdigest(), latest
+
+
+def nonempty(path):
+    return path.is_file() and path.stat().st_size > 0
+
+
+def graph_versions(root):
+    versions = {}
+    for name in ("docs", "documentation"):
+        graph = root / name / "graphify-out/graph.json"
+        if nonempty(graph):
+            versions[name] = graph.stat().st_mtime_ns
+    return versions
+
+
+def graph_digest(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def visual_issue(folder, previous_versions, latest):
+    out = folder / "graphify-out"
+    graph = out / "graph.json"
+    if not nonempty(graph):
+        return "Falta graphify-out/graph.json."
+    if not nonempty(out / "GRAPH_REPORT.md") or not nonempty(out / "graph.html"):
+        return "Falta graphify-out/GRAPH_REPORT.md ou graphify-out/graph.html."
+    try:
+        state = json.loads((out / ".visual-state.json").read_text(encoding="utf-8"))
+        key = state.get("key", {})
+        current = state.get("html") is True and key.get("graph_sha256") == graph_digest(graph)
+    except (OSError, ValueError, TypeError, AttributeError):
+        current = False
+    if not current:
+        return "A visualização do Graphify está sem confirmação de atualização."
+    if graph.stat().st_mtime_ns == previous_versions.get(folder.name):
+        return "O grafo existente não foi atualizado durante esta alteração."
+    if graph.stat().st_mtime_ns < latest:
+        return "O grafo é anterior à última alteração detectada no código."
+    return None
 
 
 def main(data):
@@ -69,14 +117,21 @@ def main(data):
     if event == "UserPromptSubmit":
         cache.mkdir(parents=True, exist_ok=True, mode=0o700)
         state.unlink(missing_ok=True)
-        digest = snapshot(root)
+        baseline = {"snapshot": snapshot(root)[0], "graphs": graph_versions(root)}
         with tempfile.NamedTemporaryFile(dir=cache, delete=False, mode="w") as tmp:
-            tmp.write(digest)
+            json.dump(baseline, tmp)
         os.replace(tmp.name, state)
     elif state.is_file():
-        before = state.read_text()
+        raw = state.read_text()
         state.unlink(missing_ok=True)
-        if before == snapshot(root):
+        try:
+            before = json.loads(raw)
+        except ValueError:
+            before = {"snapshot": raw, "graphs": {}}
+        if not isinstance(before, dict):
+            before = {"snapshot": raw, "graphs": {}}
+        digest, latest = snapshot(root)
+        if before["snapshot"] == digest:
             return
         folders = [root / name for name in ("docs", "documentation")
                    if (root / name).is_dir()]
@@ -85,10 +140,14 @@ def main(data):
                    for p in folder.rglob("*.[mM][dD]")
                    if "graphify-out" not in p.relative_to(folder).parts):
             issues.append("Não encontrei Markdown documental. Inicialize ou atualize as notas pertinentes.")
-        if not any((folder / "graphify-out/graph.json").is_file() and
-                   (folder / "graphify-out/graph.json").stat().st_size for folder in folders):
-            issues.append("Não encontrei graphify-out/graph.json. Execute na raiz do projeto: " +
-                          PREPARE + " --docs docs (ou --docs documentation, conforme a pasta existente).")
+        # Preserve the project's chosen docs folder; require the three artifacts together.
+        choices = folders or [root / "docs"]
+        results = [(folder, visual_issue(folder, before.get("graphs", {}), latest)) for folder in choices]
+        if all(issue for _, issue in results):
+            details = " ".join(f"{folder.name}/: {issue}" for folder, issue in results)
+            issues.append(details + " Execute você mesmo na raiz do projeto: " +
+                          PREPARE + " --docs docs (ou --docs documentation conforme a pasta existente). "
+                          "Não solicite ao usuário que execute make ou o preparador.")
         if issues:
             print(json.dumps({"decision": "block", "reason":
                 "Há mudanças na árvore Git. Confira se são suas e se a tarefa permite escrita e indexação. " +
