@@ -116,6 +116,12 @@ Diretriz prática:
 - acima de 500 linhas: revisar se o arquivo deve ser dividido
 - acima de 800 linhas: considerar exceção e manter apenas com justificativa clara
 
+Em interfaces, aplicar também os limites de revisão específicos de componente, widget, página, tela, hook
+e estado definidos na skill `frontend-doc-agent` (referência de componentização), em conjunto com
+`flutter-doc-agent` quando aplicável. Priorizar componentes existentes e extrair unidades independentes
+durante a implementação da tarefa. Conferir arquivos de UI novos/alterados antes da entrega, sem reestruturar
+legado não relacionado. Os limites de revisão são gatilhos de avaliação e extração justificada por responsabilidade.
+
 O agente deve avaliar quebra quando o arquivo:
 - acumula múltiplas responsabilidades
 - mistura regra de negócio com infraestrutura, UI ou detalhes auxiliares

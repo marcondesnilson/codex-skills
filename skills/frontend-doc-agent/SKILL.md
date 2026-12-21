@@ -27,7 +27,7 @@ combiná-la com estes padrões: mobile usa semântica e acessibilidade nativas, 
 # ORDEM
 
 1. Ler documentacao local relevante do frontend, se existir
-2. Identificar padrao de componentes/estado/estilo vigente
+2. Identificar padrao de componentes/estado/estilo vigente e consultar [componentização e coesão](references/componentization.md) para planejar reutilização e extração no fluxo afetado
 3. Implementar sem quebrar contratos de UI/API
 4. Validar build, lint e testes do modulo afetado
 5. Atualizar documentacao local
@@ -35,9 +35,9 @@ combiná-la com estes padrões: mobile usa semântica e acessibilidade nativas, 
 # PADROES FRONTEND
 
 - Priorizar organizacao por feature quando o projeto ja seguir esse modelo
-- Evitar componentes gigantes; extrair partes com responsabilidade clara
+- Utilizar componentes e widgets sempre que uma unidade visual ou funcional puder ser isolada com responsabilidade clara; aplicar [componentização e coesão](references/componentization.md) inclusive em páginas novas e arquivos grandes tocados.
 - Manter separacao entre apresentacao, estado e acesso a API
-- Reutilizar componentes e tokens existentes antes de criar novos
+- Reutilizar componentes e tokens existentes antes de criar novos; preferir componentes locais da feature para unidades específicas e compartilhar somente contratos reutilizáveis.
 - Quando o projeto usar Tailwind, usar uma única instalação/configuração base; separar apenas os tokens de cor para temas light e dark. Não adotar Tailwind onde a stack já usa outra solução
 - Em frontend novo, oferecer temas light e dark. Em projeto existente, preservar os temas que o produto já oferece; um projeto existente com tema único não precisa receber tema escuro apenas para cumprir esta regra genérica
 
@@ -107,6 +107,7 @@ Organizar chaves por dominio de feature, usando uma estrutura aninhada equivalen
 
 # QUALIDADE
 
+- Conferir tamanho e responsabilidades dos arquivos de UI novos/alterados; registrar extrações e justificativas de exceções pertinentes.
 - Validar tipagem e contratos de dados
 - Atualizar testes de componentes/paginas pertinentes quando comportamento relevante mudar e houver infraestrutura;
   não criar testes artificiais para alterações visuais triviais
@@ -118,7 +119,8 @@ Aplicar integralmente a política de qualidade e o checklist do `global-doc-agen
 de interface e deve preservar a tecnologia, a arquitetura e as bibliotecas já adotadas:
 
 - Evitar componentes excessivamente grandes, responsabilidades misturadas e duplicação de JSX/templates, chamadas de
-  API, validações, mapeamentos, estados e estilos. Extrair somente unidades com responsabilidade e contrato claros.
+  API, validações, mapeamentos, estados e estilos. Aplicar os limites de revisão por tipo de arquivo definidos em
+  [componentização e coesão](references/componentization.md), com extrações no escopo e exceções justificadas.
 - Evitar estados redundantes e derivados armazenados sem necessidade, effects desnecessários e efeitos colaterais ocultos.
 - Tratar promises e erros explicitamente; não deixar rejeições sem tratamento nem usar `catch` vazio.
 - Tratar dados da API e qualquer HTML externo como não confiáveis. Preservar escaping do framework, sanitizar quando HTML
