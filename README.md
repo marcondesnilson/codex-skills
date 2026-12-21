@@ -124,31 +124,44 @@ erro se o HTML não for gerado, preservando o grafo. `make self-test` inclui os 
 
 ### Verificar SonarQube por projeto
 
-Use o comando dentro do projeto somente quando desejar consultar o SonarQube configurado.
+Use dentro do projeto quando desejar verificar o SonarQube configurado.
 
-- Codex — `$sonar-projects`
-- Claude Code — `/sonar-projects`
+- Codex — `$sonar-projects` (pendências do Git)
+- Claude Code — `/sonar-projects` (pendências do Git)
 
-É possível indicar um caminho de projeto, `--branch <nome>` ou `--pr <id>` na solicitação.
-A skill detecta a configuração real, reutiliza o MCP e a autenticação existente, consulta a análise
-remota, Quality Gate, condições, issues, hotspots, cobertura e duplicação. Se a referência atual não
-tiver análise, isso será informado. Por padrão é uma consulta somente leitura. Uma nova análise
-pode ser pedida explicitamente com `--scan`; isso usa a integração existente quando disponível.
+| Modo | Escopo |
+| --- | --- |
+| `--pending` (padrão) | Diff local do index/working tree, arquivos não rastreados e impactos diretos |
+| `--new-code` | New Code da referência analisada, conforme definição no SonarQube |
+| `--all` | Análise remota do projeto completo, incluindo Overall |
+
+O modo pending usa o inventário Git distribuído com a skill e preserva as diferenças entre staged e
+unstaged. Sem mudanças, informa que não existem pendências. Usa a análise local Sonar disponível pelo
+MCP/IDE configurado e, se ausente, a análise local ou revisão do diff, identificando limitações.
+Um gate remoto não aprova automaticamente código local ainda não analisado. Não publica análise por padrão.
+
+Os modos remotos consultam a análise existente com a autenticação configurada no agente. É possível
+indicar um projeto, `--branch <nome>` ou `--pr <id>`. Nova análise pode ser solicitada explicitamente
+na skill com `--scan`, conforme a configuração existente; o scanner pode analisar escopo maior
+que o diff. Não são feitas correções automáticas.
 
 Também é possível executar pela raiz deste repositório, usando o agente instalado no terminal:
 
 ```sh
-make sonar PROJECT="/caminho/do/projeto"
-make sonar-codex PROJECT="/caminho/do/projeto" SONAR_BRANCH=develop
-make sonar-claude PROJECT="/caminho/do/projeto" SONAR_PR=123
+make sonar PROJECT="/caminho/do/projeto"                         # pending (Codex)
+make sonar-claude PROJECT="/caminho/do/projeto"                  # pending (Claude Code)
+make sonar-codex PROJECT="/caminho/do/projeto" SONAR_MODE=new-code SONAR_BRANCH=develop
+make sonar-claude PROJECT="/caminho/do/projeto" SONAR_MODE=all
 ```
 
 `make sonar` usa Codex por padrão; `SONAR_AGENT=claude` seleciona Claude Code.
+`SONAR_MODE` aceita pending, new-code ou all. `SONAR_BRANCH` e `SONAR_PR` selecionam referências
+remotas e não alteram o escopo local em pending.
 O comando inicia uma sessão de agente, com o consumo normal de sua assinatura/API, sem copiar chaves,
 sem ativar permissões extras e sem executar scanner. A disponibilidade do MCP e as autorizações existentes
 dependem do agente. Se uma consulta exigir interação, use a skill na sessão interativa.
-O exit code é o da execução do agente, e o Quality Gate é apresentado no relatório. Não é uma etapa
-de CI que bloqueia merges.
+O exit code é o da execução do agente, e o resultado da verificação é apresentado no relatório.
+Não é uma etapa de CI que bloqueia merges.
 
 ## Skills disponíveis
 

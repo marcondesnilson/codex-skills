@@ -18,12 +18,20 @@ class SonarCommandTest(unittest.TestCase):
         self.assertIn("sonar-projects", cmd[-1])
         self.assertIn("feature/test", cmd[-1])
         self.assertIn("não execute scanner", cmd[-1])
+        self.assertIn("Modo --pending", cmd[-1])
 
     def test_claude(self):
         cmd = runner.command("claude", pr="123")
         self.assertEqual(cmd[:2], ["claude", "-p"])
         self.assertIn("pull request", cmd[-1])
         self.assertNotIn("--dangerously-skip-permissions", cmd)
+
+    def test_remote_modes(self):
+        for mode in ("new-code", "all"):
+            for agent in ("codex", "claude"):
+                cmd = runner.command(agent, mode=mode)
+                self.assertIn("Modo --" + mode, cmd[-1])
+                self.assertNotIn("Modo --pending", cmd[-1])
 
     def test_scope_and_exit(self):
         with tempfile.TemporaryDirectory(prefix="sonar project ") as temp:
