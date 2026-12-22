@@ -67,17 +67,31 @@ na raiz do projeto afetado, com escrita e indexação permitidas. O próprio age
 durante a tarefa; o usuário não precisa chamar make, mencionar documentação ou solicitar o grafo.
 O comando prepara Graphify ausente, gera ou atualiza o grafo, o relatório e o HTML.
 O executável pode estar em um ambiente isolado fora do PATH.
-Stop pede uma revisão uma vez quando detectar mudanças não documentais no Git e faltar Markdown,
-`graph.json`, `GRAPH_REPORT.md`, `graph.html` ou a assinatura local da visualização atual.
-Também verifica se o grafo foi reprocessado na tarefa e se é posterior às últimas modificações
-detectadas. A revisão pede que o próprio agente execute a correção. Falhas ou restrições legítimas
-devem ser informadas, sem bloquear indefinidamente o trabalho.
-Execute `make self-test` para reproduzir os casos em repositórios temporários.
-A verificação usa hash do grafo, metadados do diretório de trabalho e horários de arquivos, salvando
-apenas um resumo em ~/.cache/codex-skills/doc-hooks. Essas verificações não comprovam a exatidão
-semântica do grafo ou da documentação. Pode detectar edições simultâneas ou deixar passar
-mudanças já commitadas. Sem Git, em timeout ou sem estado inicial, só as orientações se aplicam.
-O agente escreve as notas quando permitido. Os hooks não criam arquivos no projeto nem garantem a atualidade do texto.
+Stop pede uma revisão uma vez por solicitação quando detectar alteração de código sem evidência de
+atualização da documentação normativa ou sem `graph.json`, `GRAPH_REPORT.md`, `graph.html` ou
+assinatura visual atual na mesma pasta documental. O inventário identifica o Git raiz, repositórios
+independentes imediatamente abaixo da raiz (inclusive quando o workspace não é Git) e submódulos
+inicializados declarados em `.gitmodules`. Cada repositório é verificado separadamente: Markdown/grafo
+existentes na raiz não satisfazem as exigências de um filho, e gitlinks não são tratados como código
+local. Compara também o HEAD para detectar código commitado durante a tarefa.
+
+A verificação de Markdown compara hashes do corpo normalizado das notas; ignora frontmatter, alterações
+apenas de datas de revisão reconhecidas, espaços, comentários HTML, notas arquivadas e saídas Graphify.
+Uma nova pasta documental deve ter índice, contexto e estado ou equivalentes previstos na política local.
+Se nenhuma nota precisar mudar, o agente deve justificar isso com evidências, sem fabricar alterações.
+O grafo precisa ser reprocessado após as alterações de código detectadas. Se ausente, a revisão informa
+a raiz específica e exige que o próprio agente execute o preparador, sem pedir comandos ao usuário.
+Pedidos explícitos de inicialização/regularização documental com escrita e indexação permitidas também
+orientam a gerar Graphify mesmo que não haja alterações de código.
+
+Execute `make self-test` para reproduzir os casos em repositórios temporários. O hook salva apenas
+metadados, hashes e caminhos em ~/.cache/codex-skills/doc-hooks. O inventário tem orçamento de tempo e
+tamanho de notas para não travar o agente; não percorre dependências ou todos os diretórios arbitrários.
+Em inventário incompleto, solicita conferência manual quando possível. Sem Git, confiança no hook,
+estado inicial ou em operações concorrentes, a detecção pode ser parcial. As verificações não comprovam
+a exatidão semântica do Markdown nem do grafo. O agente escreve as notas e executa o preparador
+quando permitido; o hook não altera arquivos do projeto. Falhas legítimas ou escopos excluídos devem ser
+informados sem bloquear indefinidamente o trabalho.
 
 ### Diagnosticar duplicidades
 

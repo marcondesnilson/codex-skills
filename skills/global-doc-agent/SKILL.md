@@ -55,8 +55,11 @@ indispensável; continuar o trabalho independente. Documentação divergente dev
    relevantes. Sem índice, consultar README e código. Em retomadas, inicialização, análise de impacto ou atualização
    documental, seguir [Memória do projeto](references/project-memory.md).
    Na inicialização, retomada ou primeira tarefa com escrita permitida em cada projeto, executar automaticamente
-   o [preparo do Graphify](scripts/prepare_graphify.py) conforme a seção Graphify do guia acima. Repetir após
-   mudanças no código antes de entregar a outro agente. Esta instalação local específica é prevista pelo fluxo.
+   o [preparo do Graphify](scripts/prepare_graphify.py) conforme a seção Graphify do guia acima. Executar na
+   raiz real de cada repositório afetado, inclusive filhos e submódulos, e repetir após mudanças no código.
+   Conferir os três artefatos na pasta documental de cada projeto. Na regularização explícita de documentação,
+   fazê-lo mesmo sem alteração de código se escrita e indexação forem permitidas. Um grafo da raiz do
+   workspace não substitui o do projeto. Esta instalação local específica é prevista pelo fluxo.
    Respeitar restrições do ambiente e do usuário. Falhas não bloqueiam o restante da tarefa.
 2. Confirmar stack por manifests e estrutura: `artisan` + `composer.json`/dependências para Laravel,
    `pubspec.yaml`/SDK Flutter para Flutter, `package.json`/dependências e fontes para Node, React ou Vue.
@@ -67,12 +70,16 @@ indispensável; continuar o trabalho independente. Documentação divergente dev
    por referências recíprocas: ler cada instrução uma vez e combinar responsabilidades.
 5. Implementar incrementalmente; validar apenas projetos afetados com ferramentas existentes; corrigir falhas da mudança.
 6. Atualizar docs quando mudar comportamento, configuração, arquitetura, API, deploy, requisitos, operação ou processo.
-   Manter índice/MOC coerente; editá-lo quando navegação, links ou resumo forem afetados, sem alterações cosméticas.
+   Reconciliar notas existentes com o código e o diff final de cada projeto; a presença de Markdown antigo não
+   comprova atualização. Atualizar conteúdo normativo e estado pertinente, não somente datas, metadados ou
+   formatação. Manter índice/MOC coerente; editá-lo quando navegação, links ou resumo forem afetados.
+   Quando não houver impacto documental, justificar com os documentos consultados e evidências concretas.
 7. Aplicar [checklist final](references/final-checklist.md), comunicar resultado, evidências e pendências pertinentes.
    Avaliar versão/release quando houver gatilho; não fazer commit, push, instalação externa ou deploy por inferência.
 
 Em múltiplos projetos, tratar implementação, validação e versão independentemente. Documentação específica fica no projeto;
-raiz guarda governança e contratos realmente compartilhados. Não inspecionar projetos irmãos sem relação com a mudança.
+raiz guarda governança e contratos realmente compartilhados. O inventário mínimo de Git e notas identifica
+os escopos afetados; não realizar análise de código ou alterações em projetos irmãos sem relação com a tarefa.
 
 ## Referências: consultar pelo gatilho
 

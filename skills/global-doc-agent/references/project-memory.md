@@ -10,7 +10,11 @@
 - Manter nesta pasta todas as novas notas, diagramas e saídas documentais. Arquivos de descoberta dos agentes
   continuam nos locais reconhecidos. Não modificar o bootstrap dos consumidores sem pedido.
 - Em monorepo, usar a raiz para contratos comuns e as páginas do módulo para detalhes. Se há um único índice
-  central, manter os módulos sob ele. Não replicar o estado entre pastas.
+  central, manter os módulos sob ele conforme as instruções locais. Não replicar o estado entre pastas.
+  Em workspace com repositórios Git independentes ou submódulos, inventariar cada repositório afetado,
+  mesmo quando o agente foi iniciado na raiz. Documentação/grafos da raiz não substituem a memória
+  local de cada projeto. Atualizar a raiz quando houver impacto compartilhado ou quando seu grafo
+  agregador indexar os filhos afetados, conforme a política local.
 
 ## Inicializar e retomar
 
@@ -39,7 +43,11 @@ python3 -I "$SKILL_DIR/scripts/prepare_graphify.py" --docs docs
 ```
 
 Para a pasta alternativa usar `--docs documentation`. Sem argumento, prioriza `documentation/` existente.
-Não executar em consulta somente leitura, em árvore sem permissão de indexação ou com restrição explícita.
+Executar também quando o usuário pedir inicialização ou regularização documental com escrita e
+indexação permitidas, mesmo sem editar código. Em cada repositório afetado, executar a partir da sua
+raiz real, verificar a presença de `graph.json`, `GRAPH_REPORT.md` e `graph.html` na pasta documental
+escolhida e validar a atualização. Não executar em consulta somente leitura, em árvore sem permissão
+de indexação ou com restrição explícita.
 Verificar exclusões do projeto antes de indexar. Não incluir segredos ou dados restritos.
 
 - O script reutiliza o CLI disponível. Na ausência, instala `graphifyy==0.9.131` com uv ou venv do usuário.
@@ -85,8 +93,16 @@ Verificar exclusões do projeto antes de indexar. Não incluir segredos ou dados
 
 ## Encerrar uma alteração
 
-1. Comparar o comportamento anterior ao resultado. Atualizar apenas as notas afetadas e o estado se houver
-   avanço, bloqueio ou mudança de próxima ação. Registrar comandos executados e distinguir testes pendentes.
+1. Comparar o comportamento anterior ao resultado, separadamente em cada repositório afetado.
+   A mera presença de Markdown antigo não comprova atualização. Reconciliar as notas normativas
+   existentes com o diff, contratos e testes, atualizando conteúdo e estado pertinentes. Se a pasta
+   documental não existia, inicializar as três notas padrão ou equivalentes definidos pelo projeto.
+   Datas, metadados, formatação, notas arquivadas e Graphify gerado não substituem a atualização do
+   conteúdo. Quando não houver impacto documental, justificar com os documentos consultados e
+   evidências do código; não criar alterações artificiais. Registrar comandos executados e distinguir
+   testes pendentes. O hook Stop compara os inventários e pede uma revisão se detectar código alterado
+   sem evidência de atualização do corpo das notas ou com Graphify ausente/obsoleto; não avalia
+   semanticamente o conteúdo nem cria arquivos por conta própria.
 2. Para decisões duradouras, registrar em `decisions/` contexto, alternativas rejeitadas e motivos, escolha,
    consequências e evidência. Marcar decisões substituídas e ligar à sucessora. Manter detalhes no módulo
    correspondente e resumir o estado sem acumular transcrições ou logs.
