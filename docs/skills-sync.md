@@ -1,6 +1,6 @@
 # Sincronização centralizada das skills
 
-O repositório `skills` é a fonte canônica. `scripts/sync-skills.py`
+O repositório [`marcondesnilson/skills`](https://github.com/marcondesnilson/skills) é a fonte canônica. `scripts/sync-skills.py`
 sincroniza **pastas completas** de skills, incluindo `references/`, `schemas/`
 e `scripts/`. Ele requer `--destination`, preserva diferenças locais, não remove
 arquivos, não altera código consumidor, `AGENTS.md` nem `CLAUDE.md` e não confirma que uma

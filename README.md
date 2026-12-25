@@ -442,6 +442,10 @@ documentação e pelo teste de distribuição, volta ao repositório e aceita de
 se chamar `skills`; o manifesto `.codex-skills-sync.json` mantém o nome por compatibilidade com instalações existentes.
 Esta classificação descreve o diff local sobre `2.1.2`; não declara publicação ou release.
 
+## Incremento local 2.2.1
+
+O `Makefile` usa `marcondesnilson/skills` como endereço padrão para atualizar as skills do Codex e do Claude Code. Os nomes dos manifestos e os caminhos de estado das instalações existentes seguem compatíveis.
+
 ## Qualidade visual de frontend
 
 A skill [`frontend-visual-quality`](skills/frontend-visual-quality/SKILL.md) complementa `frontend-doc-agent` quando houver impacto na apresentação ou interação. Correções somente funcionais e tarefas sem mudança de interface não exigem auditoria visual completa. A pasta distribuível contém instruções, referências, schemas e um CLI opcional para revisão pela Responses API; chamadas reais exigem autorização por tarefa e permissão separada de execução. O navegador/MCP captura e inspeciona a aplicação real; a skill orienta o agente (Codex ou Claude Code), que avalia achados e implementa correções confirmadas.

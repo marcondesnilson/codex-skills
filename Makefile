@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 .PHONY: sonar sonar-codex sonar-claude docs-visual rtk-status rtk-remove rtk-install rtk-stats self-test hooks-install hooks-remove hooks-status dedupe-codex preview-dedupe doctor help update update-codex update-claude
 
-REPO ?= https://github.com/marcondesnilson/codex-skills.git
+REPO ?= https://github.com/marcondesnilson/skills.git
 REF ?= main
 CODEX_DIR ?= $(HOME)/.agents/skills
 CLAUDE_DIR ?= $(if $(CLAUDE_CONFIG_DIR),$(CLAUDE_CONFIG_DIR),$(HOME)/.claude)/skills
